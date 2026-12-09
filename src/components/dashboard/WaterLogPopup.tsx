@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/api/dashboard";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
+import { addToWaterTotal, getWaterTotalMl } from "@/utils/water";
 
 interface WaterLogPopupProps {
     isOpen: boolean;
@@ -27,7 +28,8 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
 
     // We can use the cached dashboard data
     const dashboardData: any = queryClient.getQueryData(["dashboard-summary"]);
-    const currentIntake = dashboardData?.totalWaterToday || initialIntake || 0;
+    // totalWaterToday is an object ({ totalamountMl, waterTotal }); rendering it directly crashed React.
+    const currentIntake = getWaterTotalMl(dashboardData?.totalWaterToday) || initialIntake || 0;
     const dailyGoal = dashboardData?.profile?.dailyWaterGoalMl || initialGoal || 0;
 
     const { mutate: logWater, isPending } = useMutation({
@@ -40,15 +42,9 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
 
             queryClient.setQueryData(["dashboard-summary"], (old: any) => {
                 if (!old) return old;
-
-                // Fix: Handle both numeric and object structures for totalWaterToday
-                const currentTotal = typeof old.totalWaterToday === 'object' && old.totalWaterToday !== null
-                    ? (old.totalWaterToday.totalamountMl || 0)
-                    : (old.totalWaterToday || 0);
-
                 return {
                     ...old,
-                    totalWaterToday: currentTotal + amount
+                    totalWaterToday: addToWaterTotal(old.totalWaterToday, amount)
                 };
             });
 
@@ -58,14 +54,15 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
             queryClient.setQueryData(["dashboard-summary"], context?.previousDashboardData);
             toast.error("Failed to log water intake.");
         },
+        onSuccess: () => {
+            toast.success("Water logged!");
+            onClose();
+        },
         onSettled: () => {
             queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
             queryClient.invalidateQueries({ queryKey: ["particular-summary"] });
             queryClient.invalidateQueries({ queryKey: ["today-logs"] });
             queryClient.invalidateQueries({ queryKey: ["user-stats"] });
-
-            toast.success("Water logged!");
-            onClose();
         },
     });
 
