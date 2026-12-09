@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider, useIsFetching, useIsMutating } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useIsFetching } from "@tanstack/react-query";
 import { Switch, Route } from "wouter";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
@@ -16,18 +16,15 @@ const queryClient = new QueryClient();
 
 import { GoogleAuthCallback } from "@/components/auth/GoogleAuthCallback";
 
+// Full-screen loader only while a query loads for the first time. Background
+// refetches and saves keep the page usable; forms show their own loaders.
 const GlobalLoadingOverlay = () => {
-  const isFetching = useIsFetching();
-  const isMutating = useIsMutating();
+  const isFirstLoad = useIsFetching({
+    predicate: (query) => query.state.data === undefined,
+  });
 
-  if (isFetching > 0 || isMutating > 0) {
-    const isDashboardLoading = isFetching > 0 && !isMutating;
-    return (
-      <GlassLoader
-        state={isMutating > 0 ? "processing" : "fetching"}
-        message={isMutating > 0 ? "Syncing with Database..." : "Updating Health Stats..."}
-      />
-    );
+  if (isFirstLoad > 0) {
+    return <GlassLoader state="fetching" message="Updating Health Stats..." />;
   }
 
   return null;
