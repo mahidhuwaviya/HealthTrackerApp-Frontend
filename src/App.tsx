@@ -14,8 +14,6 @@ import { GlassLoader } from "@/components/ui/GlassLoader";
 
 const queryClient = new QueryClient();
 
-import { GoogleAuthCallback } from "@/components/auth/GoogleAuthCallback";
-
 const GlobalLoadingOverlay = () => {
   const isFetching = useIsFetching();
   const isMutating = useIsMutating();
@@ -45,10 +43,6 @@ const App = () => (
             <Switch>
               <Route path="/" component={LandingPage} />
               <Route path="/login" component={LoginPage} />
-
-              {/* Oauth Success Route */}
-              <Route path="/auth/google-auth" component={GoogleAuthCallback} />
-
 
               <Route path="/dashboard">
                 {() => <ProtectedRoute component={DashboardPage} />}
