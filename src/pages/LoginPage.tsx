@@ -25,6 +25,16 @@ const LoginPage = () => {
     }
   }, [isAuthenticated, setLocation]);
 
+  // The backend redirects here with ?error=oauth_failed when Google sign-in fails.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "oauth_failed") {
+      toast.error("Google sign-in failed. Please try again or use email and password.");
+      // Drop the query so a refresh doesn't show the message again.
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
   const goToDashboard = () => {
     setLocation("/dashboard");   // navigate programmatically
   };
