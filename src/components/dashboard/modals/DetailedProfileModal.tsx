@@ -299,8 +299,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         });
     };
 
-    const isStep1Valid = data.age.length > 0 && data.weight.length > 0 && data.height.length > 0 && data.activityLevel !== "";
-    const isStep2Valid = data.mainGoal !== "" && data.dailyGoalWorkoutTarget !== "";
+    const isPositive = (value: string) => parseFloat(value) > 0;
+    const isStep1Valid = isPositive(data.age) && isPositive(data.weight) && isPositive(data.height) && data.activityLevel !== "";
+    const isStep2Valid = data.mainGoal !== "" && data.dailyGoalWorkoutTarget !== "" && (!data.targetWeight || isPositive(data.targetWeight));
     const isStep3Valid = data.dietary.length > 0 && data.workoutEnv.length > 0;
 
     const handleNext = async () => {

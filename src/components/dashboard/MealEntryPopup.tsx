@@ -116,7 +116,8 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
             toast.error("Please select a food");
             return;
         }
-        if (quantity <= 0) {
+        // Also catches NaN from an empty field.
+        if (!(quantity > 0)) {
             toast.error("Quantity must be positive");
             return;
         }
@@ -197,7 +198,7 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
                             type="number"
                             min="0.1"
                             step="0.1"
-                            value={quantity}
+                            value={Number.isNaN(quantity) ? '' : quantity}
                             onChange={(e) => setQuantity(parseFloat(e.target.value))}
                         />
                     </div>

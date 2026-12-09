@@ -64,6 +64,17 @@ describe("DetailedProfileModal", () => {
     expect((screen.getByLabelText("Daily Calorie Target (kcal)") as HTMLInputElement).value).not.toBe("1800");
   });
 
+  it.each(["Age", "Weight", "Height"])("blocks the next step when %s is 0 or negative", async (field) => {
+    renderModal();
+    fireEvent.click(await screen.findByText("Update Details"));
+
+    fireEvent.change(screen.getByLabelText(field), { target: { value: "0" } });
+    expect(screen.getByText("Next Step").closest("button")).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(field), { target: { value: "-5" } });
+    expect(screen.getByText("Next Step").closest("button")).toBeDisabled();
+  });
+
   it("converts the weight when switching to lbs", async () => {
     renderModal();
     fireEvent.click(await screen.findByText("Update Details"));
