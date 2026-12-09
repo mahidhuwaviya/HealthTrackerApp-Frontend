@@ -123,9 +123,6 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
 
         setIsSubmitting(true);
         try {
-            // Add a small delay for the processing animation to be visible
-            await new Promise(resolve => setTimeout(resolve, 2000));
-
             await foodApi.addMeal({
                 foodName: selectedFood,
                 quantity,
