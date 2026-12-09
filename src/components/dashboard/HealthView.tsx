@@ -47,9 +47,15 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
     const dailyWorkoutMins = profile?.dailyGoalWorkoutTarget || 0;
     const weeklyWorkoutMins = profile?.weeklyGoalWorkoutTarget || (dailyWorkoutMins * 7) || 0;
 
+    // The dashboard API sends exerciseTypes / dietaryPreferences / healthConditions;
+    // workoutEnv / dietary / conditions are the form-side names, kept as a fallback.
+    const workoutEnv = profile?.exerciseTypes ?? profile?.workoutEnv ?? [];
+    const dietary = profile?.dietaryPreferences ?? profile?.dietary ?? [];
+    const conditions = profile?.healthConditions ?? profile?.conditions ?? [];
+
     // Workout environment — format EnumValue → "Enum Value"
-    const workoutEnvLabel = profile?.workoutEnv && profile.workoutEnv.length > 0
-        ? profile.workoutEnv.map(e => e.replace(/_/g, ' ').toLowerCase()
+    const workoutEnvLabel = workoutEnv.length > 0
+        ? workoutEnv.map(e => e.replace(/_/g, ' ').toLowerCase()
             .replace(/\b\w/g, c => c.toUpperCase())).join(", ")
         : "Not set";
 
@@ -63,14 +69,14 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
     const activityLabel = profile?.activityLevel ? activityMap[profile.activityLevel] : "N/A";
 
     // Dietary preferences
-    const dietLabel = profile?.dietary && profile.dietary.length > 0
-        ? profile.dietary.map(d => d.replace(/_/g, ' ').toLowerCase()
+    const dietLabel = dietary.length > 0
+        ? dietary.map(d => d.replace(/_/g, ' ').toLowerCase()
             .replace(/\b\w/g, c => c.toUpperCase())).join(", ")
         : "No Preference";
 
     // Health conditions
-    const conditionsLabel = profile?.conditions && profile.conditions.length > 0
-        ? profile.conditions
+    const conditionsLabel = conditions.length > 0
+        ? conditions
             .filter(c => c !== "NONE")
             .map(c => c.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()))
             .join(", ") || "None"
