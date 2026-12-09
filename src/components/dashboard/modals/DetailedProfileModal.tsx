@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
     MemoCheck as Check,
     MemoChevronRight as ChevronRight,
@@ -24,6 +24,12 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileStepFoundation } from "./profile-steps/ProfileStepFoundation";
 import { ProfileStepGoals } from "./profile-steps/ProfileStepGoals";
 import { ProfileStepLifestyle } from "./profile-steps/ProfileStepLifestyle";
+import {
+    convertForUnitSwitch,
+    makeBaseline,
+    resolveMetric,
+    MetricBaseline,
+} from "@/utils/units";
 
 interface DetailedProfileModalProps {
     isOpen: boolean;
@@ -77,6 +83,37 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
 
     const [isEditing, setIsEditing] = useState(true);
     const [isNewUser, setIsNewUser] = useState(true);
+
+    // Exact kg/cm behind the weight, target weight and height fields.
+    const baselines = useRef<{ weight?: MetricBaseline; targetWeight?: MetricBaseline; height?: MetricBaseline }>({});
+
+    const weightKg = (display: string, key: 'weight' | 'targetWeight') =>
+        resolveMetric(display, weightUnit, baselines.current[key]);
+    const heightCm = () => resolveMetric(data.height, heightUnit, baselines.current.height);
+
+    const changeWeightUnit = (newUnit: 'kg' | 'lbs') => {
+        if (newUnit === weightUnit) return;
+        const weight = convertForUnitSwitch(data.weight, weightUnit, newUnit, baselines.current.weight);
+        const target = convertForUnitSwitch(data.targetWeight, weightUnit, newUnit, baselines.current.targetWeight);
+        if (weight) baselines.current.weight = weight.baseline;
+        if (target) baselines.current.targetWeight = target.baseline;
+        setData(prev => ({
+            ...prev,
+            weight: weight ? weight.display : prev.weight,
+            targetWeight: target ? target.display : prev.targetWeight,
+        }));
+        setWeightUnit(newUnit);
+    };
+
+    const changeHeightUnit = (newUnit: 'cm' | 'ft') => {
+        if (newUnit === heightUnit) return;
+        const height = convertForUnitSwitch(data.height, heightUnit, newUnit, baselines.current.height);
+        if (height) {
+            baselines.current.height = height.baseline;
+            setData(prev => ({ ...prev, height: height.display }));
+        }
+        setHeightUnit(newUnit);
+    };
 
     const { data: profileData, isLoading, isError } = useQuery({
         queryKey: ['user-profile'],
@@ -136,20 +173,13 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
             const rawH_Cm = p.currentHeightCm || p.height || 0;
             const rawW_Kg = p.currentWeightKg || p.weight || 0;
 
-            let displayH = "";
-            let displayW = "";
+            baselines.current = {};
+            if (rawH_Cm) baselines.current.height = makeBaseline(rawH_Cm, hUnit);
+            if (rawW_Kg) baselines.current.weight = makeBaseline(rawW_Kg, wUnit);
+            if (p.targetWeightKg) baselines.current.targetWeight = makeBaseline(p.targetWeightKg, wUnit);
 
-            if (hUnit === 'ft' && rawH_Cm) {
-                displayH = (rawH_Cm / 30.48).toFixed(1);
-            } else if (rawH_Cm) {
-                displayH = rawH_Cm.toString();
-            }
-
-            if (wUnit === 'lbs' && rawW_Kg) {
-                displayW = (rawW_Kg / 0.453592).toFixed(1);
-            } else if (rawW_Kg) {
-                displayW = rawW_Kg.toString();
-            }
+            const displayH = baselines.current.height?.display ?? "";
+            const displayW = baselines.current.weight?.display ?? "";
 
             const ageVal = p.age?.toString() || "";
             const genderVal = p.gender || "MALE";
@@ -174,15 +204,11 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 defaultCalories = Math.round(bmr * mult).toString();
             }
 
-            let targetW = "";
-            if (p.targetWeightKg) {
-                if (wUnit === 'lbs') {
-                    targetW = (p.targetWeightKg / 0.453592).toFixed(1);
-                } else {
-                    targetW = p.targetWeightKg.toString();
-                }
-            } else {
-                targetW = displayW;
+            let targetW = displayW;
+            if (baselines.current.targetWeight) {
+                targetW = baselines.current.targetWeight.display;
+            } else if (baselines.current.weight) {
+                baselines.current.targetWeight = baselines.current.weight;
             }
 
             setData({
@@ -216,9 +242,10 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         const weightToUse = data.targetWeight || data.weight;
         if (!weightToUse || !data.height || !data.age || !data.gender || !data.activityLevel) return "";
 
-        const w = parseFloat(weightToUse) * (weightUnit === 'lbs' ? 0.453592 : 1);
-        const h = parseFloat(data.height) * (heightUnit === 'ft' ? 30.48 : 1);
+        const w = weightKg(weightToUse, data.targetWeight ? 'targetWeight' : 'weight');
+        const h = heightCm();
         const a = parseInt(data.age);
+        if (!Number.isFinite(w) || !Number.isFinite(h)) return "";
 
         let bmr = (10 * w) + (6.25 * h) - (5 * a) + (data.gender === "MALE" ? 5 : -161);
 
@@ -270,11 +297,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         else if (step === 3 && isStep3Valid) {
             const rawWeight = parseFloat(data.weight);
             const rawHeight = parseFloat(data.height);
-            const heightInCm = heightUnit === 'ft' ? rawHeight * 30.48 : rawHeight;
-            const weightInKg = weightUnit === 'lbs' ? rawWeight * 0.453592 : rawWeight;
-
-            const targetWeightVal = data.targetWeight ? parseFloat(data.targetWeight) : rawWeight;
-            const targetWeightKg = weightUnit === 'lbs' ? targetWeightVal * 0.453592 : targetWeightVal;
+            const heightInCm = heightCm();
+            const weightInKg = weightKg(data.weight, 'weight');
+            const targetWeightKg = data.targetWeight ? weightKg(data.targetWeight, 'targetWeight') : weightInKg;
 
             const payload: UserProfileData = {
                 ...(profileData || {}),
@@ -431,9 +456,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                                 data={data}
                                 updateData={updateData}
                                 weightUnit={weightUnit}
-                                setWeightUnit={setWeightUnit}
+                                setWeightUnit={changeWeightUnit}
                                 heightUnit={heightUnit}
-                                setHeightUnit={setHeightUnit}
+                                setHeightUnit={changeHeightUnit}
                                 isEditing={isEditing}
                             />
                         )}
