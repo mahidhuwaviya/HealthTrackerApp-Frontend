@@ -11,6 +11,7 @@ import { useParticularSummary } from "@/hooks/useParticularSummary";
 import { stepsApi } from "@/api/steps";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { daysInPeriod } from "@/utils/goals";
 
 interface StepsViewProps {
     targets: { steps: number };
@@ -52,7 +53,10 @@ export const StepsView = ({
     const steps = stepLogs.length > 0
         ? stepLogs.reduce((sum: number, l: any) => sum + (l.disCovered || l.steps || 0), 0)
         : todayStepsFromSummary;
-    const stepsGoal = targets.steps || 0;
+    // The goal is per day, so compare a week or month against the goal for
+    // that many days, not against a single day's goal.
+    const goalDays = daysInPeriod(period, customStartDate, customEndDate);
+    const stepsGoal = (targets.steps || 0) * goalDays;
     const progress = stepsGoal > 0 ? Math.min((steps / stepsGoal) * 100, 100) : 0;
 
     const handleLogSteps = async () => {
@@ -115,7 +119,9 @@ export const StepsView = ({
                             <div className="absolute inset-0 bg-steps/5 blur-xl group-hover:bg-steps/10 transition-colors duration-500" />
                             <div className="flex items-center justify-between relative z-10 mb-8">
                                 <div className="flex flex-col">
-                                    <span className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Goal</span>
+                                    <span className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">
+                                        Goal{goalDays > 1 ? ` (${goalDays} days)` : ''}
+                                    </span>
                                     <span className="font-bold text-xl">{stepsGoal > 0 ? stepsGoal.toLocaleString() : '—'}</span>
                                 </div>
                                 <div className="text-right flex flex-col items-end">
