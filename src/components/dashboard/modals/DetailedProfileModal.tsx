@@ -257,14 +257,32 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         return Math.round(bmr * multiplier).toString();
     };
 
+    // Recalculate the calorie target only when the body inputs behind it change
+    // (or it's empty), so a saved or hand-edited target isn't overwritten just
+    // by opening step 2. Unit switches don't count as a change.
+    const calorieWeightKg = weightKg(data.targetWeight || data.weight, data.targetWeight ? 'targetWeight' : 'weight');
+    const calorieInputsKey = [
+        Number.isFinite(calorieWeightKg) ? calorieWeightKg.toFixed(1) : "",
+        Number.isFinite(heightCm()) ? heightCm().toFixed(1) : "",
+        data.age,
+        data.gender,
+        data.activityLevel,
+    ].join("|");
+    const lastCalorieInputsKey = useRef<string | null>(null);
+
     useEffect(() => {
-        if (step === 2 && (data.targetWeight || data.weight) && data.height && data.age && data.activityLevel) {
-            const calculated = calculateDefaultCalories();
-            if (calculated && calculated !== data.dailyCalorieTarget) {
-                setData(prev => ({ ...prev, dailyCalorieTarget: calculated }));
-            }
+        const previousKey = lastCalorieInputsKey.current;
+        lastCalorieInputsKey.current = calorieInputsKey;
+        if (!isEditing) return;
+
+        const inputsChanged = previousKey !== null && previousKey !== calorieInputsKey;
+        if (!inputsChanged && data.dailyCalorieTarget) return;
+
+        const calculated = calculateDefaultCalories();
+        if (calculated && calculated !== data.dailyCalorieTarget) {
+            setData(prev => ({ ...prev, dailyCalorieTarget: calculated }));
         }
-    }, [step, data.targetWeight, data.weight, data.height, data.age, data.gender, data.activityLevel]);
+    }, [calorieInputsKey, isEditing]);
 
     const updateData = (key: keyof ProfileData, value: any) => {
         setData(prev => ({ ...prev, [key]: value }));
