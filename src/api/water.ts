@@ -13,9 +13,12 @@ export const waterApi = {
         return response.data;
     },
 
-    deleteWaterLog: async (payload: { date: string; amount: number; unit?: string }): Promise<void> => {
+    // waterLogId makes the backend delete exactly this entry; date/amount are
+    // only used by older backends (which delete every entry with that amount).
+    deleteWaterLog: async (payload: { waterLogId?: number; date: string; amount: number; unit?: string }): Promise<void> => {
         await apiClient.delete(API_ROUTES.WATER.DELETE, {
             data: {
+                waterLogId: payload.waterLogId,
                 date: payload.date,
                 amount: payload.amount,
                 unit: payload.unit ?? "ml"

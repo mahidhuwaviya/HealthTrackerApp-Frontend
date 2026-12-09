@@ -77,6 +77,7 @@ export const WaterView = ({
         setDeletingId(log.id);
         try {
             await waterApi.deleteWaterLog({
+                waterLogId: log.id,
                 date: log.logDate,
                 amount: log.amount,
                 unit: "ml"
