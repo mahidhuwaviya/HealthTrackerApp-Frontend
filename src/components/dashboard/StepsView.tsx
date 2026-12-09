@@ -1,4 +1,4 @@
-import { formatDashboardDate } from "@/utils/dateUtils";
+import { formatDashboardDate, toLocalDateString } from "@/utils/dateUtils";
 import { useState } from "react";
 import { Footprints, Clock, Plus } from "lucide-react";
 import { TrendLineChart } from "@/components/dashboard/DashboardCharts";
@@ -63,7 +63,7 @@ export const StepsView = ({
         }
         setIsLogging(true);
         try {
-            const today = new Date().toISOString().split("T")[0];
+            const today = toLocalDateString();
             await stepsApi.logSteps({ date: today, disCovered: val, unit: "steps" });
             toast.success("Steps logged!");
             setStepInput("");

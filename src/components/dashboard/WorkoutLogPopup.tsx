@@ -14,6 +14,7 @@ import { MemoTrash2 as Trash2, MemoPlus as Plus, MemoDumbbell as Dumbbell } from
 import { WorkoutType, ExerciseLog, workoutApi } from '@/api/workout';
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useQueryClient } from '@tanstack/react-query';
+import { toLocalDateString } from '@/utils/dateUtils';
 
 interface WorkoutLogPopupProps {
     isOpen: boolean;
@@ -40,7 +41,13 @@ const WORKOUT_LABELS: Record<WorkoutType, string> = {
 export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClose }) => {
     const queryClient = useQueryClient();
     const [workoutType, setWorkoutType] = useState<WorkoutType>(WorkoutType.STRENGTH_TRAINING);
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [date, setDate] = useState(toLocalDateString());
+
+    // Default to the user's local "today" every time the popup opens
+    // (the component stays mounted, so the initial value can go stale past midnight).
+    useEffect(() => {
+        if (isOpen) setDate(toLocalDateString());
+    }, [isOpen]);
     const [exercises, setExercises] = useState<ExerciseRow[]>([
         { id: '1', exerciseName: '', sets: 0, reps: 0, weightKg: 0, durationMinutes: 0, isSearching: false, searchResults: [], showResults: false, gifUrl: '', type: WorkoutType.STRENGTH_TRAINING }
     ]);

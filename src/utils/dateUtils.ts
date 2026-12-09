@@ -1,3 +1,15 @@
+/**
+ * YYYY-MM-DD in the user's local timezone.
+ * (toISOString() gives the UTC date, which is "yesterday" for e.g. IST users
+ * between 00:00 and 05:30.)
+ */
+export const toLocalDateString = (d: Date = new Date()): string => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+};
+
 export const formatDashboardDate = (dateVal: any, timeVal?: any): string => {
     try {
         let d: Date | null = null;

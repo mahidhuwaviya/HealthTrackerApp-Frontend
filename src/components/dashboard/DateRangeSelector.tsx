@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { Calendar, CalendarDays, CalendarRange } from "lucide-react";
+import { toLocalDateString } from "@/utils/dateUtils";
 
 interface DateRangeSelectorProps {
     period: "TODAY" | "WEEKLY" | "MONTHLY" | "CUSTOM" | "";
@@ -22,11 +23,11 @@ export const DateRangeSelector = ({
 
     // Calculate min and max dates for the native date pickers
     const today = new Date();
-    const maxDateStr = today.toISOString().split('T')[0];
+    const maxDateStr = toLocalDateString(today);
 
     const minDate = new Date();
     minDate.setDate(today.getDate() - 60); // 60 days lookback limit
-    const minDateStr = minDate.toISOString().split('T')[0];
+    const minDateStr = toLocalDateString(minDate);
 
     // Initialize custom dates if they are empty
     useEffect(() => {

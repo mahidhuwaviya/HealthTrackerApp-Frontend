@@ -1,11 +1,12 @@
 import { apiClient } from "./client";
 import { API_ROUTES } from "./endpoints";
+import { toLocalDateString } from "@/utils/dateUtils";
 
 export const waterApi = {
     logWaterIntake: async (amountMl: number, userEmail?: string) => {
         const response = await apiClient.post(API_ROUTES.WATER.LOG, {
             amount: amountMl,
-            date: new Date().toISOString().split('T')[0],
+            date: toLocalDateString(),
             userEmail: userEmail
         }, {
             withCredentials: true
