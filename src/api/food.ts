@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 export interface MealEntryDto {
@@ -24,12 +24,13 @@ export const foodApi = {
     },
 
     addMeal: async (data: MealEntryDto): Promise<void> => {
-        await apiClient.post(API_ROUTES.MEALS.LOG, data);
+        await apiClient.post(API_ROUTES.MEALS.LOG, data, OWN_ERROR_TOAST);
     },
 
     deleteMeal: async (payload: any): Promise<void> => {
         await apiClient.delete(API_ROUTES.MEALS.DELETE, {
-            data: payload
+            data: payload,
+            ...OWN_ERROR_TOAST
         });
     }
 };

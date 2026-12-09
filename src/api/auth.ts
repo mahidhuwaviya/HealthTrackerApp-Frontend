@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 export interface AuthResponse {
@@ -59,13 +59,13 @@ export const authApi = {
             // role: "ROLE_USER" // Default role for new signups
         };
         console.log("Registering with payload:", payload);
-        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.REGISTER, payload);
+        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.REGISTER, payload, OWN_ERROR_TOAST);
         return response.data;
     },
 
     // Path for Sign In
     login: async (data: LoginRequest) => {
-        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.LOGIN, data);
+        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.LOGIN, data, OWN_ERROR_TOAST);
         return response.data;
     },
     // Get User Data
@@ -99,7 +99,7 @@ export const authApi = {
             email: email,
             val: type
         };
-        const response = await apiClient.post(API_ROUTES.AUTH.GET_OTP, payload);
+        const response = await apiClient.post(API_ROUTES.AUTH.GET_OTP, payload, OWN_ERROR_TOAST);
         return { data: response.data, headers: response.headers };
     },
 
@@ -124,7 +124,7 @@ export const authApi = {
             val: "ForgotPassword",
             password: dto.newPassword
         };
-        const response = await apiClient.put(API_ROUTES.AUTH.UPDATE_PASSWORD, payload);
+        const response = await apiClient.put(API_ROUTES.AUTH.UPDATE_PASSWORD, payload, OWN_ERROR_TOAST);
         return response.data;
     },
 
@@ -137,7 +137,7 @@ export const authApi = {
             val: "UpdateEmail",      // Enum used for email verifications
             password: dto.newPassword // Usually empty/ignored per backend expectations here
         };
-        const response = await apiClient.put(`${API_ROUTES.AUTH.UPDATE_EMAIL}?oldEmail=${encodeURIComponent(oldEmail)}`, payload);
+        const response = await apiClient.put(`${API_ROUTES.AUTH.UPDATE_EMAIL}?oldEmail=${encodeURIComponent(oldEmail)}`, payload, OWN_ERROR_TOAST);
         return response.data;
     },
 
@@ -145,6 +145,7 @@ export const authApi = {
     updateUsername: async (newUsername: string) => {
         // Backend expects text/plain or minimal body structure based on typical Spring string handlers
         const response = await apiClient.put(API_ROUTES.USER.UPDATE_USERNAME, newUsername, {
+            ...OWN_ERROR_TOAST,
             headers: {
                 "Content-Type": "text/plain"
             }
@@ -156,6 +157,7 @@ export const authApi = {
     deleteAccount: async (email: string) => {
         // Equivalent to the ADMIN delete method structure, targeting the USER context
         const response = await apiClient.delete(API_ROUTES.USER.DELETE_ACCOUNT, {
+            ...OWN_ERROR_TOAST,
             headers: {
                 "Content-Type": "text/plain",
             },

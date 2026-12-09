@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 export interface AdminUser {
@@ -47,7 +47,8 @@ export const adminApi = {
     deleteUser: async (email: string): Promise<string> => {
         const response = await apiClient.delete<string>(
             API_ROUTES.ADMIN.DELETE_USER,
-            { 
+            {
+                ...OWN_ERROR_TOAST,
                 data: email,
                 headers: { "Content-Type": "text/plain" } 
             }

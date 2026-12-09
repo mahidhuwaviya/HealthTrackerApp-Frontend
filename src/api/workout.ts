@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 export enum WorkoutType {
@@ -54,13 +54,14 @@ export const workoutApi = {
     },
 
     logWorkout: async (data: WorkoutLogRequest) => {
-        const response = await apiClient.post(API_ROUTES.WORKOUTS.LOG, data);
+        const response = await apiClient.post(API_ROUTES.WORKOUTS.LOG, data, OWN_ERROR_TOAST);
         return response.data;
     },
 
     deleteExercise: async (payload: any): Promise<void> => {
         await apiClient.delete(API_ROUTES.WORKOUTS.DELETE, {
-            data: payload
+            data: payload,
+            ...OWN_ERROR_TOAST
         });
     }
 };
