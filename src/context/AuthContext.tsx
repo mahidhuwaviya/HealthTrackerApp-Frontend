@@ -54,10 +54,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // @ts-ignore - Axios error typing fallback
             if (error.response?.status === 401) {
                 setUser(null);
+                // A failed refetch keeps the old data; drop it so the user is really logged out.
+                queryClient.setQueryData(["user-session"], null);
             }
             // For 404/500, we do NOT log the user out to prevent "ghost logouts"
         }
-    }, [userData, error]);
+    }, [userData, error, queryClient]);
+
+    // Derive the user directly from the query result as well. The effect above runs one
+    // render late: on the render where the session check finishes, isLoading is already
+    // false but `user` would still be null, and ProtectedRoute redirected to /login
+    // (so refreshing /dashboard/meals ended up on /dashboard).
+    const currentUser = user ?? userData ?? null;
 
 
     const login = useCallback((newUser: User) => {
@@ -88,10 +96,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return (
         <AuthContext.Provider
             value={{
-                user,
+                user: currentUser,
                 login,
                 logout,
-                isAuthenticated: !!user,
+                isAuthenticated: !!currentUser,
                 isLoading,
             }}
         >
