@@ -21,13 +21,13 @@ import { WaterLogPopup } from "@/components/dashboard/WaterLogPopup";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
-import { Lock } from "lucide-react";
+import { AlertTriangle, Lock } from "lucide-react";
 
 const DashboardPage = () => {
     const { user } = useAuth();
     const [, params] = useRoute("/dashboard/:subpage*") as [boolean, { subpage: string } | null];
     const subpage = params ? params.subpage : "overview";
-    const { data: dashboardData, isLoading } = useDashboardData();
+    const { data: dashboardData, isLoading, isError, refetch, isFetching } = useDashboardData();
 
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -110,6 +110,32 @@ const DashboardPage = () => {
                 </button>
             </div>
         );
+
+        // Without the summary we can't tell whether the profile is complete,
+        // so don't show "Locked" while it loads or after it fails.
+        if (!dashboardData && subpage !== "admin") {
+            if (isError) {
+                return (
+                    <div className="flex flex-col items-center justify-center p-12 min-h-[50vh] text-center glass-card border border-destructive/20 rounded-2xl">
+                        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-6">
+                            <AlertTriangle className="w-8 h-8 text-destructive opacity-80" />
+                        </div>
+                        <h2 className="text-2xl font-bold mb-3">Couldn't load your dashboard</h2>
+                        <p className="text-muted-foreground mb-8 max-w-md">
+                            Something went wrong while loading your health data. Check your connection and try again.
+                        </p>
+                        <button
+                            onClick={() => refetch()}
+                            disabled={isFetching}
+                            className="px-8 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 rounded-full font-semibold shadow-lg shadow-primary/25 disabled:opacity-60"
+                        >
+                            {isFetching ? "Retrying..." : "Try again"}
+                        </button>
+                    </div>
+                );
+            }
+            if (isLoading) return null;
+        }
 
         switch (subpage) {
             case "meals":

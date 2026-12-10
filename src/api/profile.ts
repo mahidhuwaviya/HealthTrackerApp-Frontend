@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 // Enums matching Java Backend
@@ -97,7 +97,8 @@ export const profileApi = {
     createProfile: async (data: UserProfileData) => {
         try {
             const response = await apiClient.post<UserProfileData>(API_ROUTES.USER.PROFILE_SAVE, data, {
-                withCredentials: true
+                withCredentials: true,
+                ...OWN_ERROR_TOAST
             });
             return response.data;
         } catch (error) {
@@ -112,7 +113,8 @@ export const profileApi = {
     updateProfile: async (data: UserProfileData) => {
         try {
             const response = await apiClient.put<UserProfileData>(API_ROUTES.USER.PROFILE_UPDATE, data, {
-                withCredentials: true
+                withCredentials: true,
+                ...OWN_ERROR_TOAST
             });
             return response.data;
         } catch (error) {

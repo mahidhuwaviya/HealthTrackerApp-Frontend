@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 import { toLocalDateString } from "@/utils/dateUtils";
 
@@ -9,7 +9,8 @@ export const waterApi = {
             date: toLocalDateString(),
             userEmail: userEmail
         }, {
-            withCredentials: true
+            withCredentials: true,
+            ...OWN_ERROR_TOAST
         });
         return response.data;
     },
@@ -18,6 +19,7 @@ export const waterApi = {
     // only used by older backends (which delete every entry with that amount).
     deleteWaterLog: async (payload: { waterLogId?: number; date: string; amount: number; unit?: string }): Promise<void> => {
         await apiClient.delete(API_ROUTES.WATER.DELETE, {
+            ...OWN_ERROR_TOAST,
             data: {
                 waterLogId: payload.waterLogId,
                 date: payload.date,

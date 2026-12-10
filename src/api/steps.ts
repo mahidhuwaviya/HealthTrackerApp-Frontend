@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
 
 export interface WalkingEntryRequest {
@@ -9,6 +9,6 @@ export interface WalkingEntryRequest {
 
 export const stepsApi = {
     logSteps: async (payload: WalkingEntryRequest): Promise<void> => {
-        await apiClient.post(API_ROUTES.STEPS.LOG, payload, { withCredentials: true });
+        await apiClient.post(API_ROUTES.STEPS.LOG, payload, { withCredentials: true, ...OWN_ERROR_TOAST });
     }
 };
