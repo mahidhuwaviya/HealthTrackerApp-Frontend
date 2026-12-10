@@ -138,9 +138,9 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
 
     const handleSubmit = async () => {
         // Validate
-        const invalidRow = exercises.find(ex => !ex.exerciseName || ex.durationMinutes < 0);
+        const invalidRow = exercises.find(ex => !ex.exerciseName.trim() || !(ex.durationMinutes > 0));
         if (invalidRow) {
-            toast.error("Please fill in all exercise names and ensuring duration is positive.");
+            toast.error("Please enter a name and at least 1 minute for every exercise.");
             return;
         }
 
@@ -149,7 +149,9 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
             await workoutApi.logWorkout({
                 type: workoutType,
                 date,
-                exercises: exercises.map(({ id, isSearching, searchResults, showResults, ...rest }) => rest)
+                // Every row takes the workout type selected at the top, even
+                // rows added before it was changed.
+                exercises: exercises.map(({ id, isSearching, searchResults, showResults, ...rest }) => ({ ...rest, type: workoutType }))
             });
             toast.success("Workout logged successfully!");
 
