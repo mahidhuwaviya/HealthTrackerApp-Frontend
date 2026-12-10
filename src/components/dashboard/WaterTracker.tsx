@@ -4,6 +4,7 @@ import { Plus, Droplets, Minus } from "lucide-react";
 import { toast } from "sonner"; // Assuming sonner is used, or maybe generic toast
 import { waterApi } from "../../api/water";
 import { GlassLoader } from "@/components/ui/GlassLoader";
+import { addToWaterTotal } from "@/utils/water";
 
 interface WaterTrackerProps {
     currentIntake: number;
@@ -31,7 +32,7 @@ export const WaterTracker = ({ currentIntake, dailyGoal, userEmail }: WaterTrack
                 if (!old) return old;
                 return {
                     ...old,
-                    totalWaterToday: (old.totalWaterToday || 0) + amount
+                    totalWaterToday: addToWaterTotal(old.totalWaterToday, amount)
                 };
             });
 

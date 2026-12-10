@@ -58,7 +58,6 @@ export const authApi = {
             // password: data.password,
             // role: "ROLE_USER" // Default role for new signups
         };
-        console.log("Registering with payload:", payload);
         const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.REGISTER, payload, OWN_ERROR_TOAST);
         return response.data;
     },
@@ -75,7 +74,6 @@ export const authApi = {
         const response = await apiClient.get<BackendUser>(API_ROUTES.USER.INFO, {
             skipRedirect: true
         } as any);
-        console.log("Raw User Data from Backend:", response.data);
         return response.data;
     },
 

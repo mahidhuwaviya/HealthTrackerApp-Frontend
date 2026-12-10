@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { foodApi, MealEntryDto } from '@/api/food';
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useQueryClient } from '@tanstack/react-query';
+import { toLocalDateString } from '@/utils/dateUtils';
 
 
 // Wait, I didn't check if Select exists in UI components. 
@@ -50,7 +51,13 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
     const [selectedFood, setSelectedFood] = useState('');
     const [quantity, setQuantity] = useState(1);
     const [mealType, setMealType] = useState<MealEntryDto['type']>('BREAKFAST');
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [date, setDate] = useState(toLocalDateString());
+
+    // Default to the user's local "today" every time the popup opens
+    // (the component stays mounted, so the initial value can go stale past midnight).
+    useEffect(() => {
+        if (isOpen) setDate(toLocalDateString());
+    }, [isOpen]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // const searchDebounceRef = useRef<NodeJS.Timeout | null>(null); // Removed in favor of useEffect
@@ -116,7 +123,8 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
             toast.error("Please select a food");
             return;
         }
-        if (quantity <= 0) {
+        // Also catches NaN from an empty field.
+        if (!(quantity > 0)) {
             toast.error("Quantity must be positive");
             return;
         }
@@ -194,7 +202,7 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
                             type="number"
                             min="0.1"
                             step="0.1"
-                            value={quantity}
+                            value={Number.isNaN(quantity) ? '' : quantity}
                             onChange={(e) => setQuantity(parseFloat(e.target.value))}
                         />
                     </div>

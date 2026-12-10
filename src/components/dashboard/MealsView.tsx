@@ -67,7 +67,6 @@ export const MealsView = ({
         { label: "Carbs", value: Math.round(mealLogs.reduce((s: number, m: any) => s + (m.carbs || 0), 0) || (displayData as any)?.totalDailyCarbs || 0), unit: "g", color: "bg-green-500" },
         { label: "Fats", value: Math.round(mealLogs.reduce((s: number, m: any) => s + (m.fats || 0), 0) || (displayData as any)?.totalDailyFats || 0), unit: "g", color: "bg-yellow-500" },
     ];
-    console.log("mealLogs", mealLogs);
     const handleDeleteMeal = async (meal: any) => {
         if (!meal?.mealEntryId) return;
         setDeletingId(meal.mealEntryId);
