@@ -15,6 +15,7 @@ import { WorkoutType, ExerciseLog, workoutApi } from '@/api/workout';
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useQueryClient } from '@tanstack/react-query';
 import { toLocalDateString } from '@/utils/dateUtils';
+import { INPUT_LIMITS } from '@/config/health-constants';
 
 interface WorkoutLogPopupProps {
     isOpen: boolean;
@@ -81,7 +82,7 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
 
     // Update row field
     const updateRow = (id: string, field: keyof ExerciseLog, value: any) => {
-        setExercises(exercises.map(ex => {
+        setExercises(prev => prev.map(ex => {
             if (ex.id === id) {
                 return { ...ex, [field]: value };
             }
@@ -89,40 +90,41 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
         }));
     };
 
+    // Latest text typed in each row, and its pending search timer.
+    const latestQuery = useRef<Record<string, string>>({});
+    const searchTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+    useEffect(() => () => Object.values(searchTimers.current).forEach(clearTimeout), []);
+
     // Handle Search Input Change
-    const handleSearchChange = async (id: string, value: string) => {
+    const handleSearchChange = (id: string, value: string) => {
         // Update name immediately
         updateRow(id, 'exerciseName', value);
+        latestQuery.current[id] = value;
+        clearTimeout(searchTimers.current[id]);
 
-        // Debounced search logic could go here, or simple direct call
-        // For simplicity, let's trigger search if length > 2
+        if (value.length <= 2) {
+            setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, searchResults: [], showResults: false, isSearching: false } : ex));
+            return;
+        }
 
-        setExercises(prev => prev.map(ex => {
-            if (ex.id === id) {
-                return { ...ex, showResults: value.length > 2 };
-            }
-            return ex;
-        }));
-
-        if (value.length > 2) {
+        // Wait for a pause in typing, so each keystroke doesn't fire a request.
+        searchTimers.current[id] = setTimeout(async () => {
+            setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, isSearching: true, showResults: true } : ex));
             try {
-                // Set loading state for this row
-                setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, isSearching: true } : ex));
-
                 const results = await workoutApi.searchExercises(value);
-
+                // Responses can arrive out of order: drop results for text that's no longer in the box.
+                if (latestQuery.current[id] !== value) return;
                 setExercises(prev => prev.map(ex =>
                     ex.id === id
                         ? { ...ex, searchResults: results, isSearching: false, showResults: true }
                         : ex
                 ));
             } catch (error) {
+                if (latestQuery.current[id] !== value) return;
                 console.error("Search failed", error);
                 setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, isSearching: false } : ex));
             }
-        } else {
-            setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, searchResults: [], showResults: false } : ex));
-        }
+        }, 300);
     };
 
     // Select Search Result
@@ -141,6 +143,14 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
         const invalidRow = exercises.find(ex => !ex.exerciseName.trim() || !(ex.durationMinutes > 0));
         if (invalidRow) {
             toast.error("Please enter a name and at least 1 minute for every exercise.");
+            return;
+        }
+        if (exercises.some(ex => ex.durationMinutes > INPUT_LIMITS.WORKOUT_MINUTES)) {
+            toast.error(`An exercise can be at most ${INPUT_LIMITS.WORKOUT_MINUTES} minutes.`);
+            return;
+        }
+        if (exercises.some(ex => (ex.sets ?? 0) < 0 || (ex.reps ?? 0) < 0 || (ex.weightKg ?? 0) < 0)) {
+            toast.error("Sets, reps and weight can't be negative.");
             return;
         }
 
@@ -202,6 +212,7 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
                         <Label>Date</Label>
                         <Input
                             type="date"
+                            max={toLocalDateString()} // no logging for days that haven't happened
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
                         />

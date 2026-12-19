@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { dashboardApi } from "@/api/dashboard";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
-import { addToWaterTotal, getWaterTotalMl } from "@/utils/water";
+import { addToWaterTotal, getWaterTotalMl, waterAmountError } from "@/utils/water";
 
 interface WaterLogPopupProps {
     isOpen: boolean;
@@ -26,8 +26,12 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
     // Let's rely on props or cache.
     // If we want to show current progress IN the popup, we need the data.
 
-    // We can use the cached dashboard data
-    const dashboardData: any = queryClient.getQueryData(["dashboard-summary"]);
+    // Subscribe to the cached dashboard data (getQueryData would not re-render on changes).
+    const { data: dashboardData } = useQuery<any>({
+        queryKey: ["dashboard-summary"],
+        queryFn: dashboardApi.getSummary,
+        enabled: false, // the dashboard owns fetching; this only reads the cache
+    });
     // totalWaterToday is an object ({ totalamountMl, waterTotal }); rendering it directly crashed React.
     const currentIntake = getWaterTotalMl(dashboardData?.totalWaterToday) || initialIntake || 0;
     const dailyGoal = dashboardData?.profile?.dailyWaterGoalMl || initialGoal || 0;
@@ -73,10 +77,13 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
     const handleCustomAdd = (e: React.FormEvent) => {
         e.preventDefault();
         const amount = parseInt(customAmount);
-        if (amount > 0) {
-            logWater(amount);
-            setCustomAmount("");
+        const error = waterAmountError(amount);
+        if (error) {
+            toast.error(error);
+            return;
         }
+        logWater(amount);
+        setCustomAmount("");
     };
 
     const percentage = dailyGoal > 0 ? Math.min((currentIntake / dailyGoal) * 100, 100) : 0;

@@ -10,7 +10,7 @@ import { StepsView } from "@/components/dashboard/StepsView";
 import { HealthView } from "@/components/dashboard/HealthView";
 import { OverviewView } from "@/components/dashboard/OverviewView";
 import { QuickAddModal } from "@/components/dashboard/modals/QuickAddModal";
-import { UpdateGoalsModal } from "@/components/dashboard/modals/UpdateGoalsModal";
+// import { UpdateGoalsModal } from "@/components/dashboard/modals/UpdateGoalsModal"; // disabled, see below
 import { AdminView } from "@/components/dashboard/AdminView";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -31,7 +31,7 @@ const DashboardPage = () => {
 
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [showQuickAdd, setShowQuickAdd] = useState(false);
-    const [showTargetModal, setShowTargetModal] = useState(false);
+    // const [showTargetModal, setShowTargetModal] = useState(false); // disabled, see UpdateGoalsModal below
     const [showMealPopup, setShowMealPopup] = useState(false);
     const [showWorkoutPopup, setShowWorkoutPopup] = useState(false);
     const [showWaterPopup, setShowWaterPopup] = useState(false);
@@ -47,12 +47,15 @@ const DashboardPage = () => {
     // Update targets from dashboard data if available
     useEffect(() => {
         if (dashboardData?.profile) {
+            // One place for fallbacks, so every view shows the same goal when one is missing.
+            const p = dashboardData.profile;
             setTargets({
-                calories: dashboardData.profile.targetDailyCalorie || dashboardData.profile.dailyCalorieTarget || 0,
-                water: dashboardData.profile.dailyWaterGoalMl || 0,
-                steps: (dashboardData.profile as any).targetDailyWalk || 0,
-                workouts: dashboardData.profile.dailyGoalWorkoutTarget ??
-                    (dashboardData.profile.weeklyGoalWorkoutTarget ? Math.round(dashboardData.profile.weeklyGoalWorkoutTarget / 7) : 0)
+                calories: p.targetDailyCalorie || p.dailyCalorieTarget || HEALTH_DEFAULTS.CALORIES_GOAL,
+                water: p.dailyWaterGoalMl || HEALTH_DEFAULTS.WATER_GOAL_ML,
+                steps: (p as any).targetDailyWalk || HEALTH_DEFAULTS.STEPS_GOAL,
+                workouts: p.dailyGoalWorkoutTarget
+                    || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7) : 0)
+                    || HEALTH_DEFAULTS.WORKOUT_GOAL_MINS
             });
         }
     }, [dashboardData]);
@@ -87,7 +90,7 @@ const DashboardPage = () => {
     const renderContent = () => {
         const commonProps = {
             targets,
-            onOpenTargetModal: () => setShowTargetModal(true),
+            // onOpenTargetModal: () => setShowTargetModal(true), // no view has a button that calls it
             chartTimeRange,
             setChartTimeRange,
             data: dashboardData
@@ -203,7 +206,19 @@ const DashboardPage = () => {
                 onLogWorkout={() => setShowWorkoutPopup(true)}
                 onLogWater={() => setShowWaterPopup(true)}
             />
+            {/*
+              DISABLED: UpdateGoalsModal could never open. Meals/Water/Workouts/Steps views
+              accept onOpenTargetModal but none renders a button for it. It also only changed
+              local state, so "Save Changes" was lost on refresh.
+              Intended use: quick edit of daily goals (calories, water, steps) from a tracker
+              page without going through the full profile wizard. To build it:
+                - add an "Edit goal" button on each view's goal card that calls onOpenTargetModal;
+                - on save, call profileApi.updateProfile with targetDailyCalorie /
+                  dailyWaterGoalMl / targetDailyWalk (and dailyGoalWorkoutTarget, which the
+                  modal is missing), check against PROFILE_LIMITS, then invalidate
+                  "dashboard-summary" so every view picks up the new goal.
             <UpdateGoalsModal open={showTargetModal} onOpenChange={setShowTargetModal} targets={targets} setTargets={setTargets} />
+            */}
             <WorkoutLogPopup isOpen={showWorkoutPopup} onClose={() => setShowWorkoutPopup(false)} />
             <WaterLogPopup isOpen={showWaterPopup} onClose={() => setShowWaterPopup(false)} />
         </div>

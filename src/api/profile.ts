@@ -83,45 +83,29 @@ export interface UserProfileData {
     dietaryPreferences?: DietaryPreference[]; // Maps to dietary
     healthConditions?: HealthCondition[]; // Maps to conditions
     targetDailyCalorie?: number; // Maps to dailyCalorieTarget
+    targetDailyWalk?: number; // Daily step goal
     // dailyGoalWorkoutTarget already defined above match backend
 }
 
 export const profileApi = {
     // GET: Fetch existing profile
+    // A new user has no profile yet, so an error here is expected: the profile
+    // modal treats it as "start onboarding", and a global error toast would be wrong.
     getProfile: async () => {
-        const response = await apiClient.get<UserProfileData>(API_ROUTES.USER.PROFILE_GET_PROFILE);
+        const response = await apiClient.get<UserProfileData>(API_ROUTES.USER.PROFILE_GET_PROFILE, OWN_ERROR_TOAST);
         return response.data;
     },
 
-    // POST: Create new profile
+    // POST: Create new profile. A 401 is handled by the client (redirect to /login);
+    // it must not send email/password users to Google sign-in.
     createProfile: async (data: UserProfileData) => {
-        try {
-            const response = await apiClient.post<UserProfileData>(API_ROUTES.USER.PROFILE_SAVE, data, {
-                withCredentials: true,
-                ...OWN_ERROR_TOAST
-            });
-            return response.data;
-        } catch (error) {
-            if (error.response && error.response.status === 401) {
-                window.location.href = `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
-            }
-            throw error;
-        }
+        const response = await apiClient.post<UserProfileData>(API_ROUTES.USER.PROFILE_SAVE, data, OWN_ERROR_TOAST);
+        return response.data;
     },
 
     // PUT: Update existing profile
     updateProfile: async (data: UserProfileData) => {
-        try {
-            const response = await apiClient.put<UserProfileData>(API_ROUTES.USER.PROFILE_UPDATE, data, {
-                withCredentials: true,
-                ...OWN_ERROR_TOAST
-            });
-            return response.data;
-        } catch (error) {
-            if (error.response && error.response.status === 401) {
-                window.location.href = `${import.meta.env.VITE_API_URL}/oauth2/authorization/google`;
-            }
-            throw error;
-        }
+        const response = await apiClient.put<UserProfileData>(API_ROUTES.USER.PROFILE_UPDATE, data, OWN_ERROR_TOAST);
+        return response.data;
     }
 };

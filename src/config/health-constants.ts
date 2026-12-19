@@ -7,8 +7,29 @@ export const HEALTH_DEFAULTS = {
     CALORIES_GOAL: 2000,
     WATER_GOAL_ML: 2000,
     STEPS_GOAL: 10000,
-    WORKOUT_GOAL_MINS: 45,
+    // What the profile form has always pre-filled, so most saved profiles have it.
+    WORKOUT_GOAL_MINS: 30,
 };
+
+/** Upper bounds for single entries. Kept in step with the backend's checks. */
+export const INPUT_LIMITS = {
+    WATER_ML_PER_ENTRY: 5000,
+    MEAL_QUANTITY: 100,
+    WORKOUT_MINUTES: 1440,
+    STEPS_PER_DAY: 200000,
+};
+
+/** Allowed ranges for profile fields (metric). Match the backend's validation. */
+export const PROFILE_LIMITS = {
+    AGE: [1, 120],
+    HEIGHT_CM: [50, 275],
+    WEIGHT_KG: [2, 500],
+    HEART_RATE: [30, 220],
+    CALORIES: [500, 10000],
+    WATER_ML: [1, 10000],
+    STEPS: [1, 100000],
+    WORKOUT_MINS: [1, 1440],
+} as const;
 
 export const UI_STRINGS = {
     AUTH: {
@@ -23,6 +44,8 @@ export const UI_STRINGS = {
 
 export const AUTH_VALIDATION = {
     MIN_PASSWORD_LENGTH: 6,
+    // The backend caps passwords so its pepper always fits in BCrypt's 72 bytes.
+    MAX_PASSWORD_LENGTH: 40,
     EMAIL_REGEX: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
 };
 

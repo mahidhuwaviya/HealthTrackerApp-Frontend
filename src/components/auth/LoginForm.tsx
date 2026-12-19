@@ -34,7 +34,9 @@ export const LoginForm = ({ isLogin, onSubmit, isLoading = false, onForgotPasswo
 
     // Validation
     const isEmailValid = AUTH_VALIDATION.EMAIL_REGEX.test(email);
-    const isPasswordValid = password.length >= AUTH_VALIDATION.MIN_PASSWORD_LENGTH;
+    // The maximum only applies to new passwords: existing accounts must still be able to log in.
+    const isPasswordValid = password.length >= AUTH_VALIDATION.MIN_PASSWORD_LENGTH
+        && (isLogin || password.length <= AUTH_VALIDATION.MAX_PASSWORD_LENGTH);
     const isConfirmPasswordValid = password === confirmPassword;
 
     const isFormValid = isLogin
@@ -238,7 +240,7 @@ export const LoginForm = ({ isLogin, onSubmit, isLoading = false, onForgotPasswo
                                 <p className="text-xs text-destructive">Passwords do not match.</p>
                             )}
                             {!isPasswordValid && password.length > 0 && (
-                                <p className="text-xs text-muted-foreground">Password must be at least {AUTH_VALIDATION.MIN_PASSWORD_LENGTH} characters.</p>
+                                <p className="text-xs text-muted-foreground">Password must be {AUTH_VALIDATION.MIN_PASSWORD_LENGTH}–{AUTH_VALIDATION.MAX_PASSWORD_LENGTH} characters.</p>
                             )}
                         </div>
                     )}

@@ -47,7 +47,9 @@ export function computeScaledGoal(
 export function isToday(dateStr?: string): boolean {
     if (!dateStr) return false;
     const today = new Date();
-    const d = new Date(dateStr);
+    // "YYYY-MM-DD" must be read as a local day; new Date() would treat it as UTC midnight.
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(dateStr);
     return (
         d.getFullYear() === today.getFullYear() &&
         d.getMonth() === today.getMonth() &&

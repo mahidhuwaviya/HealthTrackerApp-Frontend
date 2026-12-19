@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Droplets, Minus } from "lucide-react";
 import { toast } from "sonner"; // Assuming sonner is used, or maybe generic toast
 import { waterApi } from "../../api/water";
 import { GlassLoader } from "@/components/ui/GlassLoader";
-import { addToWaterTotal } from "@/utils/water";
+import { addToWaterTotal, waterAmountError } from "@/utils/water";
 
 interface WaterTrackerProps {
     currentIntake: number;
@@ -53,7 +53,8 @@ export const WaterTracker = ({ currentIntake, dailyGoal, userEmail }: WaterTrack
         },
     });
 
-    const isFetching = queryClient.isFetching({ queryKey: ["dashboard-summary"] }) > 0;
+    // useIsFetching re-renders when fetching starts/stops; queryClient.isFetching() didn't.
+    const isFetching = useIsFetching({ queryKey: ["dashboard-summary"] }) > 0;
     const showLoader = isPending || isFetching;
 
     const handleQuickAdd = (amount: number) => {
@@ -63,10 +64,13 @@ export const WaterTracker = ({ currentIntake, dailyGoal, userEmail }: WaterTrack
     const handleCustomAdd = (e: React.FormEvent) => {
         e.preventDefault();
         const amount = parseInt(customAmount);
-        if (amount > 0) {
-            logWater(amount);
-            setCustomAmount("");
+        const error = waterAmountError(amount);
+        if (error) {
+            toast.error(error);
+            return;
         }
+        logWater(amount);
+        setCustomAmount("");
     };
 
     const percentage = dailyGoal > 0 ? Math.min((currentIntake / dailyGoal) * 100, 100) : 0;

@@ -10,7 +10,8 @@ import {
 import { Link } from "wouter";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { DashboardDTO } from "@/api/dashboard";
-import { HEALTH_DEFAULTS } from "@/config/health-constants";
+import { getWaterTotalMl } from "@/utils/water";
+import { exerciseMinutes, totalWorkoutMinutes } from "@/utils/workout";
 
 interface OverviewViewProps {
     data?: DashboardDTO;
@@ -44,7 +45,7 @@ export const OverviewView = ({ data, targets, hasCompletedProfile, onUpdateProfi
         activities.push({
             icon: Dumbbell,
             title: lastWorkout.exerciseName || lastWorkout.name || "Workout",
-            value: `${Math.round(lastWorkout.durationMinutes ?? lastWorkout.duration ?? 0)} min`,
+            value: `${Math.round(exerciseMinutes(lastWorkout))} min`,
             time: "Today",
             color: "bg-primary/20 text-primary"
         });
@@ -56,10 +57,7 @@ export const OverviewView = ({ data, targets, hasCompletedProfile, onUpdateProfi
     }
 
     // Metrics
-    const rawWater: any = data?.totalWaterToday;
-    const waterCurrent = (typeof rawWater === 'object' && rawWater !== null)
-        ? (rawWater.totalamountMl || (Array.isArray(rawWater.waterTotal) ? rawWater.waterTotal.reduce((acc: number, curr: any) => acc + (curr.amount || curr.amountMl || 0), 0) : 0))
-        : (rawWater || 0);
+    const waterCurrent = getWaterTotalMl(data?.totalWaterToday as any);
     const waterGoal = targets.water || 0;
     const waterProgress = waterGoal > 0 ? Math.min((waterCurrent / waterGoal) * 100, 100) : 0;
 
@@ -74,8 +72,7 @@ export const OverviewView = ({ data, targets, hasCompletedProfile, onUpdateProfi
 
     // Workout Metrics (New)
     // Calculate total duration from exercises list to ensure accuracy with frontend logs
-    const calculatedWorkoutDuration = exercisesList.reduce((acc, curr) => acc + (curr.durationMinutes || curr.duration || 0), 0);
-    const workoutsCurrent = calculatedWorkoutDuration > 0 ? calculatedWorkoutDuration : (data?.workoutLog?.totalMinsWorkoutToday || 0);
+    const workoutsCurrent = totalWorkoutMinutes(exercisesList, data?.workoutLog?.totalMinsWorkoutToday);
 
     const workoutsGoal = targets.workouts || 0;
     const workoutsProgress = workoutsGoal > 0 ? Math.min((workoutsCurrent / workoutsGoal) * 100, 100) : 0;

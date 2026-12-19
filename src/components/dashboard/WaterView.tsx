@@ -3,7 +3,7 @@ import { Droplets, Clock, Trash2 } from "lucide-react";
 // import { WeeklyProgressChart } from "@/components/dashboard/DashboardCharts";
 import { Button } from "@/components/ui/button";
 import ProgressRing from "@/components/ui/ProgressRing";
-import { HEALTH_DEFAULTS } from "@/config/health-constants";
+import { getWaterTotalMl } from "@/utils/water";
 import { DashboardDTO } from "@/api/dashboard";
 import { useState } from "react";
 import { DateRangeSelector } from "./DateRangeSelector";
@@ -17,7 +17,7 @@ import { toast } from "sonner";
 
 interface WaterViewProps {
     targets: { water: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     data?: DashboardDTO;
@@ -49,9 +49,7 @@ export const WaterView = ({
         : (period && particularData ? particularData.waterData : data?.totalWaterToday);
 
     const rawWater: any = displayData;
-    const currentWater = (typeof rawWater === 'object' && rawWater !== null)
-        ? (rawWater.totalamountMl || (Array.isArray(rawWater.waterTotal) ? rawWater.waterTotal.reduce((acc: number, curr: any) => acc + (curr.amount || curr.amountMl || 0), 0) : 0))
-        : (rawWater || 0);
+    const currentWater = getWaterTotalMl(rawWater);
 
     const waterLogsSource = period && particularData?.waterData?.waterTotal
         ? particularData.waterData.waterTotal
@@ -117,7 +115,7 @@ export const WaterView = ({
                     />
                 </div>
 
-                <div className={`grid md: grid - cols - 2 gap - 8 relative z - 10 ${loading ? 'opacity-50' : ''} `}>
+                <div className={`grid md:grid-cols-2 gap-8 relative z-10 ${loading ? 'opacity-50' : ''}`}>
                     <div className="flex flex-col items-center justify-center space-y-8 bg-secondary/30 rounded-3xl p-6 border border-white/5">
                         {/* Use the comprehensive WaterTracker component here */}
                         <div className="w-full">

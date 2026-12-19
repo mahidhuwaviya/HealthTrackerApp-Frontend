@@ -10,9 +10,11 @@ import { computeScaledGoal } from "@/utils/periodGoal";
 import { workoutApi, ExerciseDeleteRequest } from "@/api/workout";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { HEALTH_DEFAULTS } from "@/config/health-constants";
+import { exerciseMinutes, totalWorkoutMinutes } from "@/utils/workout";
 interface WorkoutsViewProps {
     targets: { workouts: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     data?: DashboardDTO;
@@ -54,10 +56,10 @@ export const WorkoutsView = ({
 
     // Calculate totals from rows
     const totalCaloriesBurned = exercises.reduce((s: number, e: any) => s + (e.caloriesBurned || 0), 0) || workoutData?.caloriesBurned || 0;
-    const totalDuration = exercises.reduce((acc: number, log: any) => acc + (log.durationMinutes || log.duration || 0), 0);
+    const totalDuration = totalWorkoutMinutes(exercises, workoutData?.totalMinsWorkoutToday);
 
     // Scaled goal: daily workout target in minutes × days in period
-    const baseDailyWorkoutMins = targets.workouts || 45;
+    const baseDailyWorkoutMins = targets.workouts || HEALTH_DEFAULTS.WORKOUT_GOAL_MINS;
     const scaledWorkoutGoal = computeScaledGoal(baseDailyWorkoutMins, period, customStartDate, customEndDate);
     const workoutProgress = scaledWorkoutGoal > 0 ? Math.min((totalDuration / scaledWorkoutGoal) * 100, 100) : 0;
 
@@ -251,7 +253,7 @@ export const WorkoutsView = ({
                                                 <td className="px-5 py-3 text-right text-muted-foreground">{log.sets ?? 0}</td>
                                                 <td className="px-5 py-3 text-right text-muted-foreground">{log.reps ?? 0}</td>
                                                 <td className="px-5 py-3 text-right text-muted-foreground">{log.weightKg ? `${log.weightKg} kg` : '-'}</td>
-                                                <td className="px-5 py-3 text-right font-medium">{Math.round(log.durationMinutes ?? log.duration ?? 0)} min</td>
+                                                <td className="px-5 py-3 text-right font-medium">{Math.round(exerciseMinutes(log))} min</td>
                                                 <td className="px-5 py-3 text-right font-medium text-orange-500">
                                                     {log.caloriesBurned ? Math.round(log.caloriesBurned) : '-'}
                                                 </td>
