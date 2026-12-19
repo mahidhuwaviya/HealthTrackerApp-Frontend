@@ -8,7 +8,7 @@ const getJustifyingMessage = (rawMessage: string, status?: number): string => {
     
     // Profile & Auth
     if (lowerRaw.includes("profile not found")) return "We couldn't find your profile. Please complete your setup to continue.";
-    if (lowerRaw.includes("bad credentials") || lowerRaw.includes("invalid password")) return "Incorrect email or password. Please try again.";
+    if (lowerRaw.includes("bad credentials") || lowerRaw.includes("invalid password") || lowerRaw.includes("invalid email or password")) return "Incorrect email or password. Please try again.";
     if (lowerRaw.includes("user not found")) return "We couldn't find an account with that email.";
     if (lowerRaw.includes("jwt") || lowerRaw.includes("token") || lowerRaw.includes("expired")) return "Your session has expired. Please securely log in again.";
     

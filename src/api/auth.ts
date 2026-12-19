@@ -64,7 +64,8 @@ export const authApi = {
 
     // Path for Sign In
     login: async (data: LoginRequest) => {
-        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.LOGIN, data, OWN_ERROR_TOAST);
+        // A wrong password is a 401: show the form's error, don't treat it as an expired session.
+        const response = await apiClient.post<AuthResponse>(API_ROUTES.AUTH.LOGIN, data, { ...OWN_ERROR_TOAST, skipRedirect: true });
         return response.data;
     },
     // Get User Data

@@ -18,7 +18,9 @@ const queryClient = new QueryClient();
 // refetches and saves keep the page usable; forms show their own loaders.
 const GlobalLoadingOverlay = () => {
   const isFirstLoad = useIsFetching({
-    predicate: (query) => query.state.data === undefined,
+    // The session check has its own loader in ProtectedRoute; counting it here
+    // stacked two loaders on top of each other.
+    predicate: (query) => query.state.data === undefined && query.queryKey[0] !== "user-session",
   });
 
   if (isFirstLoad > 0) {

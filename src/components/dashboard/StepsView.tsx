@@ -1,4 +1,5 @@
 import { formatDashboardDate, toLocalDateString } from "@/utils/dateUtils";
+import { INPUT_LIMITS } from "@/config/health-constants";
 import { useState } from "react";
 import { Footprints, Clock, Plus } from "lucide-react";
 import { TrendLineChart } from "@/components/dashboard/DashboardCharts";
@@ -63,6 +64,10 @@ export const StepsView = ({
         const val = parseInt(stepInput);
         if (!val || val <= 0) {
             toast.error("Please enter a valid step count");
+            return;
+        }
+        if (val > INPUT_LIMITS.STEPS_PER_DAY) {
+            toast.error(`A day can have at most ${INPUT_LIMITS.STEPS_PER_DAY.toLocaleString()} steps`);
             return;
         }
         setIsLogging(true);

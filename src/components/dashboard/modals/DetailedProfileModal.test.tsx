@@ -75,6 +75,13 @@ describe("DetailedProfileModal", () => {
     expect(screen.getByText("Next Step").closest("button")).toBeDisabled();
   });
 
+  it("blocks the next step for an impossible age", async () => {
+    renderModal();
+    fireEvent.click(await screen.findByText("Update Details"));
+    fireEvent.change(screen.getByLabelText("Age"), { target: { value: "150" } });
+    expect(screen.getByText("Next Step").closest("button")).toBeDisabled();
+  });
+
   it("converts the weight when switching to lbs", async () => {
     renderModal();
     fireEvent.click(await screen.findByText("Update Details"));

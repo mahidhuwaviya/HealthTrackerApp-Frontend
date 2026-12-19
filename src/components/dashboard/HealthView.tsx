@@ -35,6 +35,8 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
     const heightM = heightCm / 100;
     const bmiVal = (heightM > 0 && weightKg > 0) ? (weightKg / (heightM * heightM)) : 0;
     const bmi = bmiVal.toFixed(1);
+    // Unit conversions leave long decimals (e.g. 69.85322498): show one place.
+    const round1 = (n: number) => parseFloat(n.toFixed(1));
 
     // Vitals from profile
     const heartRate = profile?.heartRate || 0;
@@ -166,11 +168,11 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
                         <div className="mt-4 grid grid-cols-2 gap-3 w-full text-center">
                             <div className="p-2 rounded-lg bg-background/50">
                                 <p className="text-xs text-muted-foreground">Weight</p>
-                                <p className="font-bold">{weightKg > 0 ? `${weightKg} kg` : "—"}</p>
+                                <p className="font-bold">{weightKg > 0 ? `${round1(weightKg)} kg` : "—"}</p>
                             </div>
                             <div className="p-2 rounded-lg bg-background/50">
                                 <p className="text-xs text-muted-foreground">Height</p>
-                                <p className="font-bold">{heightCm > 0 ? `${heightCm} cm` : "—"}</p>
+                                <p className="font-bold">{heightCm > 0 ? `${round1(heightCm)} cm` : "—"}</p>
                             </div>
                         </div>
                     </div>
@@ -188,8 +190,8 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
                     <StatCard
                         icon={Scale}
                         title="Weight Trend"
-                        value={weightKg > 0 ? `${weightKg} kg` : "N/A"}
-                        subtext={targetWeightKg > 0 ? `Target: ${targetWeightKg} kg` : "No target set"}
+                        value={weightKg > 0 ? `${round1(weightKg)} kg` : "N/A"}
+                        subtext={targetWeightKg > 0 ? `Target: ${round1(targetWeightKg)} kg` : "No target set"}
                         colorClass="bg-blue-500/10 text-blue-500"
                     />
                     <StatCard

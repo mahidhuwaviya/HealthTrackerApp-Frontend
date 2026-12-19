@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { addToWaterTotal, getWaterTotalMl } from "./water";
+import { addToWaterTotal, getWaterTotalMl, waterAmountError } from "./water";
+
+describe("waterAmountError", () => {
+    it("rejects empty, zero and huge amounts", () => {
+        expect(waterAmountError(NaN)).not.toBeNull();
+        expect(waterAmountError(0)).not.toBeNull();
+        expect(waterAmountError(10000)).not.toBeNull();
+    });
+    it("accepts a normal glass", () => {
+        expect(waterAmountError(250)).toBeNull();
+    });
+});
 
 describe("getWaterTotalMl", () => {
     it("reads the backend object", () => {

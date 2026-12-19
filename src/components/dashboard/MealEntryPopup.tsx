@@ -14,6 +14,7 @@ import { foodApi, MealEntryDto } from '@/api/food';
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useQueryClient } from '@tanstack/react-query';
 import { toLocalDateString } from '@/utils/dateUtils';
+import { INPUT_LIMITS } from '@/config/health-constants';
 
 
 // Wait, I didn't check if Select exists in UI components. 
@@ -71,23 +72,31 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
             setShowResults(false);
             return;
         }
+        // Picking a result fills the box with its name; don't search (and reopen the list) again.
+        if (foodQuery === selectedFood) return;
 
+        let cancelled = false;
         const timeoutId = setTimeout(async () => {
             setIsSearching(true);
             try {
                 const results = await foodApi.searchFood(foodQuery);
+                if (cancelled) return; // the user typed more; a newer search is on its way
                 setSearchResults(results);
                 setShowResults(true);
             } catch (error) {
+                if (cancelled) return;
                 console.error("Search failed", error);
                 setSearchResults([]);
             } finally {
-                setIsSearching(false);
+                if (!cancelled) setIsSearching(false);
             }
         }, 500);
 
-        return () => clearTimeout(timeoutId);
-    }, [foodQuery]);
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+        };
+    }, [foodQuery, selectedFood]);
 
     // Close results on click outside
     useEffect(() => {
@@ -126,6 +135,10 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
         // Also catches NaN from an empty field.
         if (!(quantity > 0)) {
             toast.error("Quantity must be positive");
+            return;
+        }
+        if (quantity > INPUT_LIMITS.MEAL_QUANTITY) {
+            toast.error(`Quantity can be at most ${INPUT_LIMITS.MEAL_QUANTITY}`);
             return;
         }
 
@@ -230,6 +243,7 @@ export const MealEntryPopup: React.FC<MealEntryPopupProps> = ({ isOpen, onClose 
                         <Input
                             id="date"
                             type="date"
+                            max={toLocalDateString()} // no logging for days that haven't happened
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
                         />

@@ -1,4 +1,12 @@
 import type { WaterTotalDTO } from "@/api/dashboard";
+import { INPUT_LIMITS } from "@/config/health-constants";
+
+/** Why a custom water amount (ml) can't be logged, or null if it can. */
+export const waterAmountError = (amount: number): string | null => {
+    if (!Number.isFinite(amount) || amount <= 0) return "Enter an amount greater than 0 ml.";
+    if (amount > INPUT_LIMITS.WATER_ML_PER_ENTRY) return `One entry can be at most ${INPUT_LIMITS.WATER_ML_PER_ENTRY} ml.`;
+    return null;
+};
 
 type RawWater = number | WaterTotalDTO | null | undefined;
 

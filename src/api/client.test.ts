@@ -33,6 +33,14 @@ describe("apiClient error toasts", () => {
     expect(ids[0]).toBe(ids[1]);
   });
 
+  it("sends the user's timezone so the server knows their 'today'", async () => {
+    const res = await apiClient.get("/tz", {
+      adapter: (config: InternalAxiosRequestConfig) =>
+        Promise.resolve({ data: config.headers["X-Timezone"], status: 200, statusText: "OK", headers: {}, config }),
+    });
+    expect(res.data).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  });
+
   it("skips the global toast when the caller shows its own", async () => {
     await expect(apiClient.post("/log", {}, OWN_ERROR_TOAST)).rejects.toThrow();
     expect(toast.error).not.toHaveBeenCalled();

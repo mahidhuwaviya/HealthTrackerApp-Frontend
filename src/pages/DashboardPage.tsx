@@ -47,12 +47,15 @@ const DashboardPage = () => {
     // Update targets from dashboard data if available
     useEffect(() => {
         if (dashboardData?.profile) {
+            // One place for fallbacks, so every view shows the same goal when one is missing.
+            const p = dashboardData.profile;
             setTargets({
-                calories: dashboardData.profile.targetDailyCalorie || dashboardData.profile.dailyCalorieTarget || 0,
-                water: dashboardData.profile.dailyWaterGoalMl || 0,
-                steps: (dashboardData.profile as any).targetDailyWalk || 0,
-                workouts: dashboardData.profile.dailyGoalWorkoutTarget ??
-                    (dashboardData.profile.weeklyGoalWorkoutTarget ? Math.round(dashboardData.profile.weeklyGoalWorkoutTarget / 7) : 0)
+                calories: p.targetDailyCalorie || p.dailyCalorieTarget || HEALTH_DEFAULTS.CALORIES_GOAL,
+                water: p.dailyWaterGoalMl || HEALTH_DEFAULTS.WATER_GOAL_ML,
+                steps: (p as any).targetDailyWalk || HEALTH_DEFAULTS.STEPS_GOAL,
+                workouts: p.dailyGoalWorkoutTarget
+                    || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7) : 0)
+                    || HEALTH_DEFAULTS.WORKOUT_GOAL_MINS
             });
         }
     }, [dashboardData]);

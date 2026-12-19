@@ -30,6 +30,7 @@ import {
     resolveMetric,
     MetricBaseline,
 } from "@/utils/units";
+import { HEALTH_DEFAULTS, PROFILE_LIMITS } from "@/config/health-constants";
 
 interface DetailedProfileModalProps {
     isOpen: boolean;
@@ -77,9 +78,14 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         gender: "MALE",
         dailyCalorieTarget: "",
         dailyGoalWorkoutTarget: "",
-        dailyWaterGoalMl: "2000",
-        targetDailyWalk: "10000"
+        dailyWaterGoalMl: String(HEALTH_DEFAULTS.WATER_GOAL_ML),
+        targetDailyWalk: String(HEALTH_DEFAULTS.STEPS_GOAL)
     });
+
+    // Always start at step 1 when the modal opens (it stays mounted between opens).
+    useEffect(() => {
+        if (isOpen) setStep(1);
+    }, [isOpen]);
 
     const [isEditing, setIsEditing] = useState(true);
     const [isNewUser, setIsNewUser] = useState(true);
@@ -224,9 +230,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 targetWeight: targetW,
                 gender: genderVal,
                 dailyCalorieTarget: defaultCalories,
-                dailyGoalWorkoutTarget: p.dailyGoalWorkoutTarget?.toString() || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7).toString() : "30"),
-                dailyWaterGoalMl: p.dailyWaterGoalMl?.toString() || "2000",
-                targetDailyWalk: (p as any).targetDailyWalk?.toString() || "10000"
+                dailyGoalWorkoutTarget: p.dailyGoalWorkoutTarget?.toString() || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7).toString() : String(HEALTH_DEFAULTS.WORKOUT_GOAL_MINS)),
+                dailyWaterGoalMl: p.dailyWaterGoalMl?.toString() || String(HEALTH_DEFAULTS.WATER_GOAL_ML),
+                targetDailyWalk: (p as any).targetDailyWalk?.toString() || String(HEALTH_DEFAULTS.STEPS_GOAL)
             });
 
             setWeightUnit(wUnit);
@@ -299,9 +305,22 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         });
     };
 
-    const isPositive = (value: string) => parseFloat(value) > 0;
-    const isStep1Valid = isPositive(data.age) && isPositive(data.weight) && isPositive(data.height) && data.activityLevel !== "";
-    const isStep2Valid = data.mainGoal !== "" && data.dailyGoalWorkoutTarget !== "" && (!data.targetWeight || isPositive(data.targetWeight));
+    // Same ranges the backend enforces; weights and heights are checked in kg/cm.
+    const inRange = (value: number, [min, max]: readonly [number, number]) =>
+        Number.isFinite(value) && value >= min && value <= max;
+    const optionalInRange = (value: string, range: readonly [number, number]) =>
+        value.trim() === "" || inRange(parseFloat(value), range);
+    const isStep1Valid = inRange(parseFloat(data.age), PROFILE_LIMITS.AGE)
+        && inRange(weightKg(data.weight, 'weight'), PROFILE_LIMITS.WEIGHT_KG)
+        && inRange(heightCm(), PROFILE_LIMITS.HEIGHT_CM)
+        && optionalInRange(data.heartRate, PROFILE_LIMITS.HEART_RATE)
+        && data.activityLevel !== "";
+    const isStep2Valid = data.mainGoal !== ""
+        && inRange(parseFloat(data.dailyGoalWorkoutTarget), PROFILE_LIMITS.WORKOUT_MINS)
+        && (!data.targetWeight || inRange(weightKg(data.targetWeight, 'targetWeight'), PROFILE_LIMITS.WEIGHT_KG))
+        && optionalInRange(data.dailyCalorieTarget, PROFILE_LIMITS.CALORIES)
+        && optionalInRange(data.dailyWaterGoalMl, PROFILE_LIMITS.WATER_ML)
+        && optionalInRange(data.targetDailyWalk, PROFILE_LIMITS.STEPS);
     const isStep3Valid = data.dietary.length > 0 && data.workoutEnv.length > 0;
 
     const handleNext = async () => {
@@ -338,16 +357,16 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 goal: data.mainGoal as Goal,
                 dailyCalorieTarget: data.dailyCalorieTarget ? parseInt(data.dailyCalorieTarget) : undefined,
                 targetDailyCalorie: data.dailyCalorieTarget ? parseInt(data.dailyCalorieTarget) : undefined,
-                dailyGoalWorkoutTarget: data.dailyGoalWorkoutTarget ? parseInt(data.dailyGoalWorkoutTarget) : 30,
-                weeklyGoalWorkoutTarget: data.dailyGoalWorkoutTarget ? parseInt(data.dailyGoalWorkoutTarget) * 7 : 210,
-                dailyWaterGoalMl: data.dailyWaterGoalMl ? parseInt(data.dailyWaterGoalMl) : 2000,
+                dailyGoalWorkoutTarget: data.dailyGoalWorkoutTarget ? parseInt(data.dailyGoalWorkoutTarget) : HEALTH_DEFAULTS.WORKOUT_GOAL_MINS,
+                weeklyGoalWorkoutTarget: (data.dailyGoalWorkoutTarget ? parseInt(data.dailyGoalWorkoutTarget) : HEALTH_DEFAULTS.WORKOUT_GOAL_MINS) * 7,
+                dailyWaterGoalMl: data.dailyWaterGoalMl ? parseInt(data.dailyWaterGoalMl) : HEALTH_DEFAULTS.WATER_GOAL_ML,
                 conditions: data.conditions || [],
                 healthConditions: data.conditions || [],
                 dietary: data.dietary || [],
                 dietaryPreferences: data.dietary || [],
                 workoutEnv: data.workoutEnv || [],
                 exerciseTypes: data.workoutEnv || [],
-                ...(data.targetDailyWalk ? { targetDailyWalk: parseInt(data.targetDailyWalk) } : { targetDailyWalk: 10000 }),
+                targetDailyWalk: data.targetDailyWalk ? parseInt(data.targetDailyWalk) : HEALTH_DEFAULTS.STEPS_GOAL,
             };
 
             (payload as any).DailyGoalWorkoutTarget = payload.dailyGoalWorkoutTarget;

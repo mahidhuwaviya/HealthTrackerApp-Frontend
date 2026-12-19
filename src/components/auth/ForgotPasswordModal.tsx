@@ -32,19 +32,6 @@ function formatTime(secs: number) {
     return `${m}:${s}`;
 }
 
-/** Read a cookie value by name from document.cookie */
-function getCookie(name: string): string {
-    const match = document.cookie
-        .split("; ")
-        .find((row) => row.startsWith(`${name}=`));
-    return match ? decodeURIComponent(match.split("=")[1]) : "";
-}
-
-/** Check whether an accessToken cookie exists */
-function hasAccessToken(): boolean {
-    return getCookie("accessToken") !== "";
-}
-
 /* ─────────────────────────────────────────────────────────
    Component
 ───────────────────────────────────────────────────────── */
@@ -56,6 +43,10 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
     const [email, setEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => {
+        if (successTimer.current) clearTimeout(successTimer.current);
+    }, []);
 
     // ── OTP step ──────────────────────────────────────────
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -150,6 +141,10 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
             setError(`Password must be at least ${AUTH_VALIDATION.MIN_PASSWORD_LENGTH} characters.`);
             return;
         }
+        if (newPassword.length > AUTH_VALIDATION.MAX_PASSWORD_LENGTH) {
+            setError(`Password must be at most ${AUTH_VALIDATION.MAX_PASSWORD_LENGTH} characters.`);
+            return;
+        }
         setIsLoading(true);
         try {
             const dto: OtpVerifyDto = {
@@ -162,13 +157,11 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
             };
             await authApi.updatePassword(dto);
             setStep("success");
-            setTimeout(() => {
+            // The login cookie is HttpOnly, so the page can't tell whether a session
+            // exists; send the user to log in with the new password.
+            successTimer.current = setTimeout(() => {
                 onClose();
-                if (hasAccessToken()) {
-                    setLocation("/dashboard");
-                } else {
-                    setLocation("/login");
-                }
+                setLocation("/login");
             }, 2200);
         } catch (err: any) {
             setError(extractErrorMessage(err));
@@ -211,7 +204,8 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
     ───────────────────────────────────────────────────── */
     const isEmailValid = AUTH_VALIDATION.EMAIL_REGEX.test(email);
     const isOtpComplete = otp.every((d) => d !== "");
-    const isPasswordValid = newPassword.length >= AUTH_VALIDATION.MIN_PASSWORD_LENGTH;
+    const isPasswordValid = newPassword.length >= AUTH_VALIDATION.MIN_PASSWORD_LENGTH
+        && newPassword.length <= AUTH_VALIDATION.MAX_PASSWORD_LENGTH;
     const isTimerRed = timeLeft > 0 && timeLeft <= 60;
     const isTimerExpired = timeLeft === 0;
 

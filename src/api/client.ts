@@ -26,6 +26,22 @@ export const apiClient = axios.create({
     withCredentials: true, // Critical for HttpOnly Cookies
 });
 
+// The backend runs in UTC; it uses this to work out the user's "today", week and month.
+const userTimeZone = (() => {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {
+        return "";
+    }
+})();
+
+apiClient.interceptors.request.use((config) => {
+    if (userTimeZone && config.headers) {
+        config.headers["X-Timezone"] = userTimeZone;
+    }
+    return config;
+});
+
 // Response interceptor for global error handling
 apiClient.interceptors.response.use(
     (response) => response,

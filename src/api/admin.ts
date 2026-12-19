@@ -39,8 +39,9 @@ export const adminApi = {
     getUser: async (email: string): Promise<AdminUserDetails> => {
         const response = await apiClient.post<AdminUserDetails>(
             API_ROUTES.ADMIN.GET_USER,
-            email, 
-            { headers: { "Content-Type": "text/plain" } }
+            email,
+            // The details modal shows its own "no profile" panel for this error.
+            { ...OWN_ERROR_TOAST, headers: { "Content-Type": "text/plain" } }
         );
         return response.data;
     },
