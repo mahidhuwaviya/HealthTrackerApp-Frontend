@@ -14,7 +14,7 @@ import { HEALTH_DEFAULTS } from "@/config/health-constants";
 import { exerciseMinutes, totalWorkoutMinutes } from "@/utils/workout";
 interface WorkoutsViewProps {
     targets: { workouts: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     data?: DashboardDTO;

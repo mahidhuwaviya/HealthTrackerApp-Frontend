@@ -17,7 +17,7 @@ import { toast } from "sonner";
 
 interface WaterViewProps {
     targets: { water: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     data?: DashboardDTO;

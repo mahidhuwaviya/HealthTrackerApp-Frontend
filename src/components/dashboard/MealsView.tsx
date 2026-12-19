@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
 interface MealsViewProps {
     targets: { calories: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     onLogMeal: () => void;

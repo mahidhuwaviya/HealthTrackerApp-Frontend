@@ -5,7 +5,10 @@ const getJustifyingMessage = (rawMessage: string, status?: number): string => {
     if (!rawMessage) return "We couldn't process your request right now. Please try again.";
     
     const lowerRaw = rawMessage.toLowerCase();
-    
+
+    // Rate limits: the server's message already says what to do and how long to wait.
+    if (status === 429) return rawMessage;
+
     // Profile & Auth
     if (lowerRaw.includes("profile not found")) return "We couldn't find your profile. Please complete your setup to continue.";
     if (lowerRaw.includes("bad credentials") || lowerRaw.includes("invalid password") || lowerRaw.includes("invalid email or password")) return "Incorrect email or password. Please try again.";

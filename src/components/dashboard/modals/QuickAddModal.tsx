@@ -1,5 +1,5 @@
 import {
-    Activity,
+    // Activity, // used by the disabled "Weight" button below
     Droplets,
     Utensils,
     Dumbbell,
@@ -43,9 +43,22 @@ export const QuickAddModal = ({ open, onOpenChange, onAddMeal, onLogWorkout, onL
                     >
                         <Droplets className="text-water" /> <span>Water</span>
                     </Button>
+                    {/*
+                      DISABLED: "Weight" had no onClick, so tapping it did nothing.
+                      Intended use: a quick weigh-in. The backend already has a WeightEntry
+                      table (weight_entry: weight_kg, log_date, profile_id) that nothing writes
+                      to yet. To build it:
+                        - backend: POST /api/weight { weightKg, date } that saves a WeightEntry
+                          and also updates UserProfileData.currentWeightKg (+ BMI), and
+                          GET /api/weight?range=... for history;
+                        - frontend: a small popup like WaterLogPopup (kg/lbs toggle, convert to
+                          kg before sending), then a weight-trend chart on the Health page
+                          showing progress toward targetWeightKg.
+                      Until then the profile wizard is the only way to change weight.
                     <Button variant="outline" className="h-24 flex-col gap-2 border-primary/10 hover:bg-primary/5">
                         <Activity className="text-heart" /> <span>Weight</span>
                     </Button>
+                    */}
                     <Button
                         variant="outline"
                         className="h-24 flex-col gap-2 border-primary/10 hover:bg-primary/5"

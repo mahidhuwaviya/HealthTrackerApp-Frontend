@@ -16,7 +16,7 @@ import { daysInPeriod } from "@/utils/goals";
 
 interface StepsViewProps {
     targets: { steps: number };
-    onOpenTargetModal: () => void;
+    onOpenTargetModal?: () => void; // unused: UpdateGoalsModal is disabled (see DashboardPage)
     chartTimeRange: string;
     setChartTimeRange: (range: string) => void;
     data?: DashboardDTO;

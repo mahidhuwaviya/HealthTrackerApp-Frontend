@@ -10,7 +10,7 @@ import { StepsView } from "@/components/dashboard/StepsView";
 import { HealthView } from "@/components/dashboard/HealthView";
 import { OverviewView } from "@/components/dashboard/OverviewView";
 import { QuickAddModal } from "@/components/dashboard/modals/QuickAddModal";
-import { UpdateGoalsModal } from "@/components/dashboard/modals/UpdateGoalsModal";
+// import { UpdateGoalsModal } from "@/components/dashboard/modals/UpdateGoalsModal"; // disabled, see below
 import { AdminView } from "@/components/dashboard/AdminView";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -31,7 +31,7 @@ const DashboardPage = () => {
 
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [showQuickAdd, setShowQuickAdd] = useState(false);
-    const [showTargetModal, setShowTargetModal] = useState(false);
+    // const [showTargetModal, setShowTargetModal] = useState(false); // disabled, see UpdateGoalsModal below
     const [showMealPopup, setShowMealPopup] = useState(false);
     const [showWorkoutPopup, setShowWorkoutPopup] = useState(false);
     const [showWaterPopup, setShowWaterPopup] = useState(false);
@@ -90,7 +90,7 @@ const DashboardPage = () => {
     const renderContent = () => {
         const commonProps = {
             targets,
-            onOpenTargetModal: () => setShowTargetModal(true),
+            // onOpenTargetModal: () => setShowTargetModal(true), // no view has a button that calls it
             chartTimeRange,
             setChartTimeRange,
             data: dashboardData
@@ -206,7 +206,19 @@ const DashboardPage = () => {
                 onLogWorkout={() => setShowWorkoutPopup(true)}
                 onLogWater={() => setShowWaterPopup(true)}
             />
+            {/*
+              DISABLED: UpdateGoalsModal could never open. Meals/Water/Workouts/Steps views
+              accept onOpenTargetModal but none renders a button for it. It also only changed
+              local state, so "Save Changes" was lost on refresh.
+              Intended use: quick edit of daily goals (calories, water, steps) from a tracker
+              page without going through the full profile wizard. To build it:
+                - add an "Edit goal" button on each view's goal card that calls onOpenTargetModal;
+                - on save, call profileApi.updateProfile with targetDailyCalorie /
+                  dailyWaterGoalMl / targetDailyWalk (and dailyGoalWorkoutTarget, which the
+                  modal is missing), check against PROFILE_LIMITS, then invalidate
+                  "dashboard-summary" so every view picks up the new goal.
             <UpdateGoalsModal open={showTargetModal} onOpenChange={setShowTargetModal} targets={targets} setTargets={setTargets} />
+            */}
             <WorkoutLogPopup isOpen={showWorkoutPopup} onClose={() => setShowWorkoutPopup(false)} />
             <WaterLogPopup isOpen={showWaterPopup} onClose={() => setShowWaterPopup(false)} />
         </div>
