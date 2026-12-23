@@ -1,5 +1,7 @@
 # HealthTrack: Frontend
 
+[![CI](https://github.com/mahidhuwaviya/HealthTrackerApp-Frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mahidhuwaviya/HealthTrackerApp-Frontend/actions/workflows/ci.yml)
+
 React frontend for **HealthTrack**, a personal health tracker where users log meals, workouts, water and steps and follow their progress on a dashboard.
 
 - **Live app:** https://health-tracker-app-frontend.vercel.app/
@@ -13,7 +15,7 @@ React frontend for **HealthTrack**, a personal health tracker where users log me
 - **Workouts:** search exercises and log duration; calories burned are calculated by the API
 - **Water and steps:** quick logging and per-entry delete
 - **Health:** weight and BMI from the user's profile
-- **Profile setup:** a step-by-step form for body stats and goals
+- **Profile setup:** a step-by-step form for body stats and goals; new accounts are taken straight to it
 - **Admin view:** user list and per-user details for admin accounts
 
 ## Tech stack
@@ -56,6 +58,10 @@ The app runs on `http://localhost:5000`. The backend's CORS settings allow this 
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run the Vitest test suite once |
 | `npm run lint` | Run ESLint |
+
+## CI
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and every pull request: install with `npm ci`, type check with `tsc`, run the Vitest suite, and build. ESLint isn't part of CI yet because the existing code still has lint errors to clean up.
 
 ## Project structure
 
