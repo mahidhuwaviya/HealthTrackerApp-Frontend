@@ -350,8 +350,9 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
                                 </div>
                                 <h2 className="text-2xl font-bold">Enter OTP</h2>
                                 <p className="text-muted-foreground text-sm">
-                                    We sent a 6-digit code to{" "}
+                                    If an account exists for{" "}
                                     <span className="text-foreground font-medium break-all">{email}</span>
+                                    , we sent it a 6-digit code.
                                 </p>
                             </div>
 
