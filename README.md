@@ -5,6 +5,7 @@
 React frontend for **HealthTrack**, a personal health tracker where users log meals, workouts, water and steps and follow their progress on a dashboard.
 
 - **Live app:** https://health-tracker-app-frontend.vercel.app/
+- **Demo login:** `testing1@yopmail.com` / `testing1@yopmail.com` (shared demo account with two weeks of sample meals, workouts, water and steps)
 - **Backend repo (API, architecture, security notes):** [HealthTrackerApp-Backend](https://github.com/mahidhuwaviya/HealthTrackerApp-Backend)
 
 ## Features
@@ -61,7 +62,7 @@ The app runs on `http://localhost:5000`. The backend's CORS settings allow this 
 
 ## CI
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and every pull request: install with `npm ci`, type check with `tsc`, run the Vitest suite, and build. ESLint isn't part of CI yet because the existing code still has lint errors to clean up.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and every pull request: install with `npm ci`, run ESLint, type check with `tsc`, run the Vitest suite, and build.
 
 ## Project structure
 
