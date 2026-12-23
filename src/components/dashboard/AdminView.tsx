@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ShieldAlert, RefreshCcw, Mail, Crown, User as UserIcon, Calendar, ArrowRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { AdminUserDetailsModal } from "./modals/AdminUserDetailsModal";
 
@@ -27,8 +28,9 @@ export function AdminView() {
                 setSelectedUser(null);
             }
         },
-        onError: (err: any) => {
-            const message = err.response?.data?.message || err.response?.data || "Failed to delete user";
+        onError: (err: Error) => {
+            const data = isAxiosError<{ message?: string } | string>(err) ? err.response?.data : undefined;
+            const message = (typeof data === "object" && data?.message) || data || "Failed to delete user";
             toast.error(typeof message === 'string' ? message : "Failed to delete user");
         }
     });

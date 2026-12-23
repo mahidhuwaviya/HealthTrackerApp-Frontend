@@ -4,7 +4,7 @@ import { Droplets, Clock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { getWaterTotalMl } from "@/utils/water";
-import { DashboardDTO } from "@/api/dashboard";
+import { DashboardDTO, WaterLogEntry } from "@/api/dashboard";
 import { useState } from "react";
 import { DateRangeSelector } from "./DateRangeSelector";
 import { useParticularSummary } from "@/hooks/useParticularSummary";
@@ -39,7 +39,7 @@ export const WaterView = ({
 
     const { data: particularData, loading } = useParticularSummary({
         type: "WATER",
-        period: period as any,
+        period,
         customStartDate: period === "CUSTOM" ? customStartDate : undefined,
         customEndDate: period === "CUSTOM" ? customEndDate : undefined,
     });
@@ -48,17 +48,17 @@ export const WaterView = ({
         ? (particularData?.waterData || data?.totalWaterToday)
         : (period && particularData ? particularData.waterData : data?.totalWaterToday);
 
-    const rawWater: any = displayData;
+    const rawWater = displayData;
     const currentWater = getWaterTotalMl(rawWater);
 
     const waterLogsSource = period && particularData?.waterData?.waterTotal
         ? particularData.waterData.waterTotal
         : (!period && typeof rawWater === 'object' && rawWater?.waterTotal)
             ? rawWater.waterTotal
-            : data?.waterLogs || (data as any)?.water_logs || [];
+            : data?.waterLogs || data?.water_logs || [];
 
 
-    const waterLogs = waterLogsSource.map((log: any) => ({
+    const waterLogs = waterLogsSource.map((log: WaterLogEntry) => ({
         id: log.id || log.waterLogId,
         amount: log.amount || log.amountMl,
         logDate: log.logDate || "N/A",
@@ -106,8 +106,8 @@ export const WaterView = ({
 
                 <div className="mb-6">
                     <DateRangeSelector
-                        period={period as any}
-                        setPeriod={setPeriod as any}
+                        period={period}
+                        setPeriod={setPeriod}
                         customStartDate={customStartDate}
                         setCustomStartDate={setCustomStartDate}
                         customEndDate={customEndDate}
@@ -189,7 +189,7 @@ export const WaterView = ({
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                waterLogs.map((log: any, index: number) => (
+                                                waterLogs.map((log, index: number) => (
                                                     <tr key={index} className="hover:bg-water/5 transition-colors group">
                                                         <td className="px-5 py-3 text-muted-foreground group-hover:text-foreground transition-colors">
                                                             <div className="flex items-center gap-2">

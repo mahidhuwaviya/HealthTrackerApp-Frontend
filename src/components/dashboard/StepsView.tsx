@@ -6,7 +6,7 @@ import { TrendLineChart } from "@/components/dashboard/DashboardCharts";
 import { Button } from "@/components/ui/button";
 import ProgressRing from "@/components/ui/ProgressRing";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DashboardDTO } from "@/api/dashboard";
+import { DashboardDTO, WalkingLog } from "@/api/dashboard";
 import { DateRangeSelector } from "./DateRangeSelector";
 import { useParticularSummary } from "@/hooks/useParticularSummary";
 import { stepsApi } from "@/api/steps";
@@ -39,20 +39,20 @@ export const StepsView = ({
 
     const { data: particularData, loading } = useParticularSummary({
         type: "STEPCOUNTER",
-        period: period as any,
+        period,
         customStartDate: period === "CUSTOM" ? customStartDate : undefined,
         customEndDate: period === "CUSTOM" ? customEndDate : undefined,
     });
 
     // WalkingResponseDTO has .list (array of WalkingLog)
-    const stepLogs: any[] = particularData?.stepData?.list || [];
+    const stepLogs: WalkingLog[] = particularData?.stepData?.list || [];
 
     // Total steps: sum from the particular summary list, fallback to walkingStats.list for today ring
     const todayStepsFromSummary = (data?.walkingStats?.list || []).reduce(
-        (sum: number, l: any) => sum + (l.steps || l.disCovered || 0), 0
+        (sum: number, l: WalkingLog) => sum + (l.steps || l.disCovered || 0), 0
     );
     const steps = stepLogs.length > 0
-        ? stepLogs.reduce((sum: number, l: any) => sum + (l.disCovered || l.steps || 0), 0)
+        ? stepLogs.reduce((sum: number, l: WalkingLog) => sum + (l.disCovered || l.steps || 0), 0)
         : todayStepsFromSummary;
     // The goal is per day, so compare a week or month against the goal for
     // that many days, not against a single day's goal.
@@ -109,8 +109,8 @@ export const StepsView = ({
 
                 <div className="mb-6">
                     <DateRangeSelector
-                        period={period as any}
-                        setPeriod={setPeriod as any}
+                        period={period}
+                        setPeriod={setPeriod}
                         customStartDate={customStartDate}
                         setCustomStartDate={setCustomStartDate}
                         customEndDate={customEndDate}
@@ -209,7 +209,7 @@ export const StepsView = ({
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                stepLogs.map((log: any, index: number) => (
+                                                stepLogs.map((log: WalkingLog, index: number) => (
                                                     <tr key={index} className="hover:bg-steps/5 transition-colors group">
                                                         <td className="px-5 py-3 text-muted-foreground group-hover:text-foreground transition-colors">
                                                             <div className="flex items-center gap-2">

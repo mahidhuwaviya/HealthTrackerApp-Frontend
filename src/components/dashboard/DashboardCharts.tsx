@@ -13,7 +13,7 @@ import {
 interface ChartData {
     name: string;
     value: number;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 interface WeeklyProgressChartProps {

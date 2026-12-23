@@ -1,5 +1,6 @@
 import { apiClient, OWN_ERROR_TOAST } from "./client";
 import { API_ROUTES } from "./endpoints";
+import type { ExerciseEntry } from "./dashboard";
 
 export enum WorkoutType {
     STRENGTH_TRAINING = "STRENGTH_TRAINING",
@@ -58,7 +59,7 @@ export const workoutApi = {
         return response.data;
     },
 
-    deleteExercise: async (payload: any): Promise<void> => {
+    deleteExercise: async (payload: ExerciseEntry): Promise<void> => {
         await apiClient.delete(API_ROUTES.WORKOUTS.DELETE, {
             data: payload,
             ...OWN_ERROR_TOAST

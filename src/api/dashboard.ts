@@ -38,6 +38,10 @@ export interface ExerciseEntry {
     weightKg?: number;
     weight?: number;
     caloriesBurned?: number;
+    id?: number; // Entry id, used to delete the exercise
+    workoutType?: string;
+    type?: string; // Fallback for workoutType
+    logTime?: string;
 }
 
 export interface WorkoutResponseDTO {
@@ -69,6 +73,7 @@ export interface DashboardDTO {
     profile: UserProfileData;
     totalWaterToday: number | WaterTotalDTO;
     waterLogs?: WaterLogEntry[]; // Added based on user feedback
+    water_logs?: WaterLogEntry[]; // Snake-case alias read as a fallback by WaterView
     workoutLog: WorkoutResponseDTO;
     walkingStats: WalkingResponseDTO; // backend sends { list: WalkingLog[] }
 }

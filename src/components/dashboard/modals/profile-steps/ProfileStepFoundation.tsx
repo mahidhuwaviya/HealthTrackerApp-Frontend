@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 import { ActivityLevel, Gender } from "@/api/profile";
 import { ENUM_LABELS } from "@/config/health-constants";
 import { MemoCheck as Check } from "@/components/ui/MemoizedIcons";
+import type { ProfileData, UpdateProfileData } from "../DetailedProfileModal";
 
 interface ProfileStepFoundationProps {
-    data: any;
-    updateData: (key: string, value: any) => void;
+    data: ProfileData;
+    updateData: UpdateProfileData;
     weightUnit: 'kg' | 'lbs';
     setWeightUnit: (unit: 'kg' | 'lbs') => void;
     heightUnit: 'cm' | 'ft';

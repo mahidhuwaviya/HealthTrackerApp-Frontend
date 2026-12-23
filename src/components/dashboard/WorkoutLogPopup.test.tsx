@@ -30,7 +30,7 @@ const fillRow = (name: string, minutes: string) => {
 describe("WorkoutLogPopup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(workoutApi.logWorkout).mockResolvedValue(undefined as any);
+    vi.mocked(workoutApi.logWorkout).mockResolvedValue(undefined);
     vi.mocked(workoutApi.searchExercises).mockResolvedValue([]);
   });
 

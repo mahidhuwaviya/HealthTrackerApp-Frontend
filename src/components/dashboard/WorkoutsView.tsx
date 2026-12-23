@@ -2,7 +2,7 @@ import { formatDashboardDate } from "@/utils/dateUtils";
 import { Dumbbell, Plus, Clock, Flame, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProgressRing from "@/components/ui/ProgressRing";
-import { DashboardDTO } from "@/api/dashboard";
+import { DashboardDTO, ExerciseEntry } from "@/api/dashboard";
 import { useState } from "react";
 import { DateRangeSelector } from "./DateRangeSelector";
 import { useParticularSummary } from "@/hooks/useParticularSummary";
@@ -39,7 +39,7 @@ export const WorkoutsView = ({
 
     const { data: particularData, loading } = useParticularSummary({
         type: "EXERCISE",
-        period: period as any,
+        period,
         customStartDate: period === "CUSTOM" ? customStartDate : undefined,
         customEndDate: period === "CUSTOM" ? customEndDate : undefined,
     });
@@ -51,11 +51,11 @@ export const WorkoutsView = ({
         : (period && particularData ? particularData.exerciseData : data?.workoutLog);
 
     const workoutData = displayData;
-    const exercises = (workoutData as any)?.exerciseEntries || (workoutData as any)?.exercises || [];
+    const exercises: ExerciseEntry[] = workoutData?.exerciseEntries || workoutData?.exercises || [];
     const workoutsCount = exercises.length;
 
     // Calculate totals from rows
-    const totalCaloriesBurned = exercises.reduce((s: number, e: any) => s + (e.caloriesBurned || 0), 0) || workoutData?.caloriesBurned || 0;
+    const totalCaloriesBurned = exercises.reduce((s: number, e: ExerciseEntry) => s + (e.caloriesBurned || 0), 0) || workoutData?.caloriesBurned || 0;
     const totalDuration = totalWorkoutMinutes(exercises, workoutData?.totalMinsWorkoutToday);
 
     // Scaled goal: daily workout target in minutes × days in period
@@ -63,7 +63,7 @@ export const WorkoutsView = ({
     const scaledWorkoutGoal = computeScaledGoal(baseDailyWorkoutMins, period, customStartDate, customEndDate);
     const workoutProgress = scaledWorkoutGoal > 0 ? Math.min((totalDuration / scaledWorkoutGoal) * 100, 100) : 0;
 
-    const handleDeleteExercise = async (log: any) => {
+    const handleDeleteExercise = async (log: ExerciseEntry) => {
         if (!log?.id) return;
         setDeletingId(log.id);
         try {
@@ -96,8 +96,8 @@ export const WorkoutsView = ({
 
                 <div className="mb-6">
                     <DateRangeSelector
-                        period={period as any}
-                        setPeriod={setPeriod as any}
+                        period={period}
+                        setPeriod={setPeriod}
                         customStartDate={customStartDate}
                         setCustomStartDate={setCustomStartDate}
                         customEndDate={customEndDate}
@@ -227,7 +227,7 @@ export const WorkoutsView = ({
                                             </td>
                                         </tr>
                                     ) : (
-                                        exercises.map((log: any, index: number) => (
+                                        exercises.map((log: ExerciseEntry, index: number) => (
                                             <tr key={index} className="hover:bg-primary/5 transition-colors group">
                                                 <td className="px-5 py-3 font-medium text-foreground">
                                                     <div className="flex items-center gap-2">

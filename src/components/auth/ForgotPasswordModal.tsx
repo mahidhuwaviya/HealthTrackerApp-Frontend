@@ -116,7 +116,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
             await authApi.getOtp(email, "ForgotPassword");
             // Cookie is now set by backend — browser will include it automatically going forward.
             setStep("otp");
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(extractErrorMessage(err));
         } finally {
             setIsLoading(false);
@@ -163,7 +163,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
                 onClose();
                 setLocation("/login");
             }, 2200);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(extractErrorMessage(err));
         } finally {
             setIsLoading(false);

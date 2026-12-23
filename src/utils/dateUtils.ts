@@ -35,7 +35,7 @@ const parseBackendDate = (val: unknown): { date: Date; hasTime: boolean } | null
     return isNaN(date.getTime()) ? null : { date, hasTime: true };
 };
 
-export const formatDashboardDate = (dateVal: any, timeVal?: any): string => {
+export const formatDashboardDate = (dateVal: unknown, timeVal?: unknown): string => {
     try {
         let parsed = parseBackendDate(dateVal);
 

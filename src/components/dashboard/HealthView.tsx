@@ -8,7 +8,8 @@ import {
     ChevronRight,
     Edit,
     Droplets,
-    Footprints
+    Footprints,
+    type LucideIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,14 @@ import { Goal, ActivityLevel } from "@/api/profile";
 interface HealthViewProps {
     onUpdateProfile: () => void;
     data?: DashboardDTO;
+}
+
+interface StatCardProps {
+    icon: LucideIcon;
+    title: string;
+    value: string;
+    subtext?: string;
+    colorClass: string;
 }
 
 export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
@@ -45,7 +54,7 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
     const targetWeightKg = profile?.targetWeightKg || 0;
     const dailyCalorieTarget = profile?.targetDailyCalorie || profile?.dailyCalorieTarget || 0;
     const dailyWaterGoalMl = profile?.dailyWaterGoalMl || 0;
-    const targetDailyWalk = (profile as any)?.targetDailyWalk || 0;
+    const targetDailyWalk = profile?.targetDailyWalk || 0;
     const dailyWorkoutMins = profile?.dailyGoalWorkoutTarget || 0;
     const weeklyWorkoutMins = profile?.weeklyGoalWorkoutTarget || (dailyWorkoutMins * 7) || 0;
 
@@ -91,7 +100,7 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
         [Goal.MAINTENANCE]: "Maintenance",
         [Goal.ATHLETIC_PERFORMANCE]: "Athletic Performance"
     };
-    const mainGoal = profile?.mainGoal || (profile as any)?.goal;
+    const mainGoal = profile?.mainGoal || profile?.goal;
     const mainGoalLabel = mainGoal ? goalMap[mainGoal] : "General Health";
 
     // BMI Category
@@ -104,7 +113,7 @@ export const HealthView = ({ onUpdateProfile, data }: HealthViewProps) => {
     };
     const bmiCategory = getBMICategory(parseFloat(bmi));
 
-    const StatCard = ({ icon: Icon, title, value, subtext, colorClass }: any) => (
+    const StatCard = ({ icon: Icon, title, value, subtext, colorClass }: StatCardProps) => (
         <div className="p-4 rounded-xl bg-background/50 border border-primary/5 hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start justify-between mb-2">
                 <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", colorClass)}>

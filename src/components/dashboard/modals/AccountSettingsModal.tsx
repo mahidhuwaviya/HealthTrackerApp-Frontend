@@ -57,7 +57,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             await authApi.getOtp(user.email, "ForgotPassword");
             toast.success("OTP sent to your email!");
             setPasswordStep("otp");
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(extractErrorMessage(err));
         } finally {
             setAuthLoading(false);
@@ -73,7 +73,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             toast.success("Password updated successfully!");
             resetFlows();
             setActiveTab("overview");
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(extractErrorMessage(err));
         } finally {
             setAuthLoading(false);
@@ -91,7 +91,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             await authApi.getOtp(newEmailValue, "UpdateEmail");
             toast.success("Verification code sent to " + newEmailValue);
             setEmailStep("otp");
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(extractErrorMessage(err));
         } finally {
             setAuthLoading(false);
@@ -109,7 +109,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             queryClient.invalidateQueries({ queryKey: ["user-session"] });
             resetFlows();
             setActiveTab("overview");
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(extractErrorMessage(err));
         } finally {
             setAuthLoading(false);
@@ -132,7 +132,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             queryClient.invalidateQueries({ queryKey: ["user-session"] });
             setNewUsername("");
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(extractErrorMessage(error));
         }
     });
@@ -144,7 +144,7 @@ export function AccountSettingsModal({ isOpen, onClose }: AccountSettingsModalPr
             logout();
             onClose();
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(extractErrorMessage(error));
         }
     });

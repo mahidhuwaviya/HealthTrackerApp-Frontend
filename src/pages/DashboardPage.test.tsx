@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { AxiosError } from "axios";
+import { AxiosError, type AxiosResponse } from "axios";
 import { Router } from "wouter";
 import staticLocationHook from "wouter/static-location";
 import DashboardPage from "./DashboardPage";
@@ -43,7 +43,7 @@ const mockQuery = (state: Record<string, unknown>) =>
     isFetching: false,
     refetch: vi.fn(),
     ...state,
-  } as any);
+  } as unknown as ReturnType<typeof useDashboardData>);
 
 describe("DashboardPage", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -62,7 +62,7 @@ describe("DashboardPage", () => {
     const error = new AxiosError("Bad Request", "ERR_BAD_REQUEST", undefined, undefined, {
       status: 400,
       data: "Profile not found",
-    } as any);
+    } as AxiosResponse);
     mockQuery({ isError: true, error });
     renderAt("/dashboard/overview");
 
@@ -74,7 +74,7 @@ describe("DashboardPage", () => {
     const error = new AxiosError("Bad Request", "ERR_BAD_REQUEST", undefined, undefined, {
       status: 400,
       data: "Something else",
-    } as any);
+    } as AxiosResponse);
     mockQuery({ isError: true, error });
     renderAt("/dashboard/overview");
 

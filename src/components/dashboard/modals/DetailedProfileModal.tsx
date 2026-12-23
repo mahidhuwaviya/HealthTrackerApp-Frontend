@@ -20,6 +20,7 @@ import {
     Gender
 } from "@/api/profile";
 import { toast } from "sonner";
+import { isAxiosError } from "axios";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileStepFoundation } from "./profile-steps/ProfileStepFoundation";
 import { ProfileStepGoals } from "./profile-steps/ProfileStepGoals";
@@ -39,7 +40,7 @@ interface DetailedProfileModalProps {
 
 type Step = 1 | 2 | 3;
 
-interface ProfileData {
+export interface ProfileData {
     age: string;
     weight: string;
     height: string;
@@ -56,6 +57,12 @@ interface ProfileData {
     dailyWaterGoalMl: string;
     targetDailyWalk: string;
 }
+
+export type UpdateProfileData = <K extends keyof ProfileData>(key: K, value: ProfileData[K]) => void;
+export type ProfileArrayKey = 'conditions' | 'dietary' | 'workoutEnv';
+
+// The backend also reads these PascalCase aliases.
+type ProfilePayload = UserProfileData & { DailyGoalWorkoutTarget?: number; Gender?: Gender; Goal?: Goal };
 
 const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) => {
     const queryClient = useQueryClient();
@@ -150,9 +157,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 onClose();
             }
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
             console.error("Failed to save profile", err);
-            if (err.response?.status >= 500) {
+            if (isAxiosError(err) && err.response?.status >= 500) {
                 toast.error("Server error. Please try again later.");
             } else {
                 toast.error("Failed to save profile. Please check your inputs.");
@@ -200,7 +207,7 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 const w = rawW_Kg || parseFloat(displayW);
                 const h = rawH_Cm || parseFloat(displayH);
                 const a = parseInt(ageVal);
-                let bmr = (10 * w) + (6.25 * h) - (5 * a) + (genderVal === "MALE" ? 5 : -161);
+                const bmr = (10 * w) + (6.25 * h) - (5 * a) + (genderVal === "MALE" ? 5 : -161);
 
                 let mult = 1.2;
                 if (activityVal === ActivityLevel.LIGHTLY_ACTIVE) mult = 1.375;
@@ -232,7 +239,7 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 dailyCalorieTarget: defaultCalories,
                 dailyGoalWorkoutTarget: p.dailyGoalWorkoutTarget?.toString() || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7).toString() : String(HEALTH_DEFAULTS.WORKOUT_GOAL_MINS)),
                 dailyWaterGoalMl: p.dailyWaterGoalMl?.toString() || String(HEALTH_DEFAULTS.WATER_GOAL_ML),
-                targetDailyWalk: (p as any).targetDailyWalk?.toString() || String(HEALTH_DEFAULTS.STEPS_GOAL)
+                targetDailyWalk: p.targetDailyWalk?.toString() || String(HEALTH_DEFAULTS.STEPS_GOAL)
             });
 
             setWeightUnit(wUnit);
@@ -253,7 +260,7 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         const a = parseInt(data.age);
         if (!Number.isFinite(w) || !Number.isFinite(h)) return "";
 
-        let bmr = (10 * w) + (6.25 * h) - (5 * a) + (data.gender === "MALE" ? 5 : -161);
+        const bmr = (10 * w) + (6.25 * h) - (5 * a) + (data.gender === "MALE" ? 5 : -161);
 
         let multiplier = 1.2;
         if (data.activityLevel === ActivityLevel.LIGHTLY_ACTIVE) multiplier = 1.375;
@@ -288,13 +295,16 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
         if (calculated && calculated !== data.dailyCalorieTarget) {
             setData(prev => ({ ...prev, dailyCalorieTarget: calculated }));
         }
+        // Runs only when the calorie inputs or edit mode change. Depending on
+        // data.dailyCalorieTarget would refill the field as soon as the user clears it.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [calorieInputsKey, isEditing]);
 
-    const updateData = (key: keyof ProfileData, value: any) => {
+    const updateData: UpdateProfileData = (key, value) => {
         setData(prev => ({ ...prev, [key]: value }));
     };
 
-    const toggleArrayItem = (key: 'conditions' | 'dietary' | 'workoutEnv', item: string) => {
+    const toggleArrayItem = (key: ProfileArrayKey, item: string) => {
         setData(prev => {
             const current = prev[key] as string[];
             const exists = current.includes(item);
@@ -339,7 +349,7 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
             const weightInKg = weightKg(data.weight, 'weight');
             const targetWeightKg = data.targetWeight ? weightKg(data.targetWeight, 'targetWeight') : weightInKg;
 
-            const payload: UserProfileData = {
+            const payload: ProfilePayload = {
                 ...(profileData || {}),
                 userProfileDataId: profileData?.userProfileDataId,
                 age: parseInt(data.age),
@@ -369,9 +379,9 @@ const DetailedProfileModal = ({ isOpen, onClose }: DetailedProfileModalProps) =>
                 targetDailyWalk: data.targetDailyWalk ? parseInt(data.targetDailyWalk) : HEALTH_DEFAULTS.STEPS_GOAL,
             };
 
-            (payload as any).DailyGoalWorkoutTarget = payload.dailyGoalWorkoutTarget;
-            (payload as any).Gender = payload.gender;
-            (payload as any).Goal = payload.goal;
+            payload.DailyGoalWorkoutTarget = payload.dailyGoalWorkoutTarget;
+            payload.Gender = payload.gender;
+            payload.Goal = payload.goal;
 
             saveMutation.mutate(payload);
         }

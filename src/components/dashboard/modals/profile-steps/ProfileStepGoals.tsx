@@ -4,11 +4,12 @@ import { cn } from "@/lib/utils";
 import { Goal, HealthCondition } from "@/api/profile";
 import { ENUM_LABELS } from "@/config/health-constants";
 import { MemoScale as Scale, MemoDumbbell as Dumbbell, MemoActivity as Activity, MemoHeart as Heart, MemoCheck as Check } from "@/components/ui/MemoizedIcons";
+import type { ProfileArrayKey, ProfileData, UpdateProfileData } from "../DetailedProfileModal";
 
 interface ProfileStepGoalsProps {
-    data: any;
-    updateData: (key: string, value: any) => void;
-    toggleArrayItem: (key: any, item: string) => void;
+    data: ProfileData;
+    updateData: UpdateProfileData;
+    toggleArrayItem: (key: ProfileArrayKey, item: string) => void;
     weightUnit: 'kg' | 'lbs';
     isEditing: boolean;
 }
@@ -67,8 +68,7 @@ export const ProfileStepGoals = ({
                                     : "bg-secondary/30 border-transparent text-muted-foreground hover:bg-secondary/50"
                             )}
                         >
-                            {/* @ts-ignore */}
-                            {ENUM_LABELS.HEALTH_CONDITIONS[cond]}
+                            {(ENUM_LABELS.HEALTH_CONDITIONS as Record<HealthCondition, string>)[cond]}
                         </div>
                     ))}
                 </div>

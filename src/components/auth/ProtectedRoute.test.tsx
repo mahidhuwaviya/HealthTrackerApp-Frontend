@@ -28,7 +28,7 @@ const renderAt = (path: string) => {
 
 describe("ProtectedRoute after a page refresh", () => {
     it("shows the page for a logged-in user without redirecting to /login", async () => {
-        vi.mocked(authApi.getUser).mockResolvedValue({ userEmail: "me@x.com", userName: "me" } as any);
+        vi.mocked(authApi.getUser).mockResolvedValue({ userEmail: "me@x.com", userName: "me" });
 
         const hook = renderAt("/dashboard/meals");
 

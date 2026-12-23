@@ -16,7 +16,7 @@ export const getWaterTotalMl = (raw: RawWater): number => {
     if (typeof raw === "number") return raw;
     if (typeof raw.totalamountMl === "number") return raw.totalamountMl;
     if (Array.isArray(raw.waterTotal)) {
-        return raw.waterTotal.reduce((sum, entry: any) => sum + (entry.amountMl || entry.amount || 0), 0);
+        return raw.waterTotal.reduce((sum, entry) => sum + (entry.amountMl || entry.amount || 0), 0);
     }
     return 0;
 };

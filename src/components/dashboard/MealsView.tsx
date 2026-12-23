@@ -3,12 +3,12 @@ import { Utensils, Clock, Trash2 } from "lucide-react";
 // import { WeeklyProgressChart } from "@/components/dashboard/DashboardCharts";
 import { Button } from "@/components/ui/button";
 import ProgressRing from "@/components/ui/ProgressRing";
-import { DashboardDTO } from "@/api/dashboard";
+import { DailyLog, DashboardDTO, MealResponseDTO } from "@/api/dashboard";
 import { useState } from "react";
 import { DateRangeSelector } from "./DateRangeSelector";
 import { useParticularSummary } from "@/hooks/useParticularSummary";
 import { computeScaledGoal } from "@/utils/periodGoal";
-import { foodApi } from "@/api/food";
+import { foodApi, MealEntryDto } from "@/api/food";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
@@ -20,6 +20,11 @@ interface MealsViewProps {
     onLogMeal: () => void;
     data?: DashboardDTO;
 }
+
+// The period summary (MealResponseDTO) and today's log (DailyLog) name the meal list differently.
+type FoodSummary = Partial<MealResponseDTO> & Partial<DailyLog>;
+// Meal rows may carry extra date/time fields depending on the backend response.
+type MealRow = MealEntryDto & { logDate?: string; logTime?: string; logtime?: string; time?: string };
 
 
 export const MealsView = ({
@@ -40,34 +45,34 @@ export const MealsView = ({
 
     const { data: particularData, loading } = useParticularSummary({
         type: "FOOD",
-        period: period as any,
+        period,
         customStartDate: period === "CUSTOM" ? customStartDate : undefined,
         customEndDate: period === "CUSTOM" ? customEndDate : undefined,
     });
 
     const isValidFoodData = particularData?.foodData && Object.keys(particularData.foodData).length > 0;
 
-    const displayData = period === "TODAY"
+    const displayData: FoodSummary | undefined = period === "TODAY"
         ? (isValidFoodData ? particularData.foodData : data?.dailyLog)
         : (period && particularData ? particularData.foodData : data?.dailyLog);
 
-    const mealLogs = (displayData as any)?.mealEntries || (displayData as any)?.todaysMeals || [];
+    const mealLogs: MealRow[] = displayData?.mealEntries || displayData?.todaysMeals || [];
 
     // Dynamic scaled goal: multiply base daily target by days in the period
     const baseCalorieGoal = targets.calories || data?.profile?.dailyCalorieTarget || data?.profile?.targetDailyCalorie || 0;
     const scaledCalorieGoal = computeScaledGoal(baseCalorieGoal, period, customStartDate, customEndDate);
 
     // Actual: sum calories from table rows for accuracy
-    const caloriesConsumed = mealLogs.reduce((sum: number, m: any) => sum + (m.calories || 0), 0)
-        || (displayData as any)?.totalDailyCalories || 0;
+    const caloriesConsumed = mealLogs.reduce((sum, m) => sum + (m.calories || 0), 0)
+        || displayData?.totalDailyCalories || 0;
     const progress = scaledCalorieGoal > 0 ? Math.min((caloriesConsumed / scaledCalorieGoal) * 100, 100) : 0;
 
     const macros = [
-        { label: "Protein", value: Math.round(mealLogs.reduce((s: number, m: any) => s + (m.protein || 0), 0) || (displayData as any)?.totalDailyProtein || 0), unit: "g", color: "bg-blue-500" },
-        { label: "Carbs", value: Math.round(mealLogs.reduce((s: number, m: any) => s + (m.carbs || 0), 0) || (displayData as any)?.totalDailyCarbs || 0), unit: "g", color: "bg-green-500" },
-        { label: "Fats", value: Math.round(mealLogs.reduce((s: number, m: any) => s + (m.fats || 0), 0) || (displayData as any)?.totalDailyFats || 0), unit: "g", color: "bg-yellow-500" },
+        { label: "Protein", value: Math.round(mealLogs.reduce((s, m) => s + (m.protein || 0), 0) || displayData?.totalDailyProtein || 0), unit: "g", color: "bg-blue-500" },
+        { label: "Carbs", value: Math.round(mealLogs.reduce((s, m) => s + (m.carbs || 0), 0) || displayData?.totalDailyCarbs || 0), unit: "g", color: "bg-green-500" },
+        { label: "Fats", value: Math.round(mealLogs.reduce((s, m) => s + (m.fats || 0), 0) || displayData?.totalDailyFats || 0), unit: "g", color: "bg-yellow-500" },
     ];
-    const handleDeleteMeal = async (meal: any) => {
+    const handleDeleteMeal = async (meal: MealRow) => {
         if (!meal?.mealEntryId) return;
         setDeletingId(meal.mealEntryId);
         try {
@@ -100,8 +105,8 @@ export const MealsView = ({
 
                 <div className="mb-6">
                     <DateRangeSelector
-                        period={period as any}
-                        setPeriod={setPeriod as any}
+                        period={period}
+                        setPeriod={setPeriod}
                         customStartDate={customStartDate}
                         setCustomStartDate={setCustomStartDate}
                         customEndDate={customEndDate}
@@ -231,7 +236,7 @@ export const MealsView = ({
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                mealLogs.map((meal: any, index: number) => (
+                                                mealLogs.map((meal, index) => (
                                                     <tr key={index} className="hover:bg-calories/5 transition-colors group">
                                                         <td className="px-5 py-3 text-muted-foreground group-hover:text-foreground transition-colors min-w-[140px]">
                                                             <div className="flex items-center gap-2">

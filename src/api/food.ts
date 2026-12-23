@@ -27,7 +27,7 @@ export const foodApi = {
         await apiClient.post(API_ROUTES.MEALS.LOG, data, OWN_ERROR_TOAST);
     },
 
-    deleteMeal: async (payload: any): Promise<void> => {
+    deleteMeal: async (payload: MealEntryDto): Promise<void> => {
         await apiClient.delete(API_ROUTES.MEALS.DELETE, {
             data: payload,
             ...OWN_ERROR_TOAST
