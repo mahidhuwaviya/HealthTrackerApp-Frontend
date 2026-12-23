@@ -61,7 +61,7 @@ const DashboardPage = () => {
             setTargets({
                 calories: p.targetDailyCalorie || p.dailyCalorieTarget || HEALTH_DEFAULTS.CALORIES_GOAL,
                 water: p.dailyWaterGoalMl || HEALTH_DEFAULTS.WATER_GOAL_ML,
-                steps: (p as any).targetDailyWalk || HEALTH_DEFAULTS.STEPS_GOAL,
+                steps: p.targetDailyWalk ||HEALTH_DEFAULTS.STEPS_GOAL,
                 workouts: p.dailyGoalWorkoutTarget
                     || (p.weeklyGoalWorkoutTarget ? Math.round(p.weeklyGoalWorkoutTarget / 7) : 0)
                     || HEALTH_DEFAULTS.WORKOUT_GOAL_MINS

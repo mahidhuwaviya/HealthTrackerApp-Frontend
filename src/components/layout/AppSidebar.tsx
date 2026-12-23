@@ -10,7 +10,8 @@ import {
   ChevronRight,
   Activity,
   Shield,
-  User
+  User,
+  type LucideIcon
 } from "lucide-react";
 import {
   Sidebar,
@@ -30,7 +31,7 @@ import { AccountSettingsModal } from "@/components/dashboard/modals/AccountSetti
 
 import { APP_NAV_ITEMS } from "@/constants/mockData";
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard,
   Utensils,
   Droplets,

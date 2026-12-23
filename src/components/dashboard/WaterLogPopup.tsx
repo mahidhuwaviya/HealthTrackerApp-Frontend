@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { waterApi } from "@/api/water";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { dashboardApi } from "@/api/dashboard";
+import { dashboardApi, DashboardDTO } from "@/api/dashboard";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
 import { addToWaterTotal, getWaterTotalMl, waterAmountError } from "@/utils/water";
@@ -27,7 +27,7 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
     // If we want to show current progress IN the popup, we need the data.
 
     // Subscribe to the cached dashboard data (getQueryData would not re-render on changes).
-    const { data: dashboardData } = useQuery<any>({
+    const { data: dashboardData } = useQuery<DashboardDTO>({
         queryKey: ["dashboard-summary"],
         queryFn: dashboardApi.getSummary,
         enabled: false, // the dashboard owns fetching; this only reads the cache
@@ -44,7 +44,7 @@ export const WaterLogPopup = ({ isOpen, onClose, currentIntake: initialIntake, d
             await queryClient.cancelQueries({ queryKey: ["dashboard-summary"] });
             const previousDashboardData = queryClient.getQueryData(["dashboard-summary"]);
 
-            queryClient.setQueryData(["dashboard-summary"], (old: any) => {
+            queryClient.setQueryData(["dashboard-summary"], (old: DashboardDTO | undefined) => {
                 if (!old) return old;
                 return {
                     ...old,

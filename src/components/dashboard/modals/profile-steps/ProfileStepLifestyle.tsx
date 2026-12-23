@@ -3,10 +3,11 @@ import { cn } from "@/lib/utils";
 import { DietaryPreference, ExerciseType } from "@/api/profile";
 import { ENUM_LABELS } from "@/config/health-constants";
 import { MemoCheck as Check, MemoInfo as Info } from "@/components/ui/MemoizedIcons";
+import type { ProfileArrayKey, ProfileData } from "../DetailedProfileModal";
 
 interface ProfileStepLifestyleProps {
-    data: any;
-    toggleArrayItem: (key: any, item: string) => void;
+    data: ProfileData;
+    toggleArrayItem: (key: ProfileArrayKey, item: string) => void;
     isEditing: boolean;
 }
 
@@ -41,8 +42,7 @@ export const ProfileStepLifestyle = ({
                                     : "bg-secondary/30 border-primary/10 text-muted-foreground hover:bg-secondary/50 hover:border-primary/30"
                             )}
                         >
-                            {/* @ts-ignore */}
-                            <span className="font-medium">{ENUM_LABELS.DIETARY_PREFERENCES[diet]}</span>
+                            <span className="font-medium">{(ENUM_LABELS.DIETARY_PREFERENCES as Record<DietaryPreference, string>)[diet]}</span>
                             {data.dietary.includes(diet) && <Check className="w-3 h-3" />}
                         </div>
                     ))}
@@ -63,8 +63,7 @@ export const ProfileStepLifestyle = ({
                                     : "bg-secondary/30 border-transparent hover:border-primary/30"
                             )}
                         >
-                            {/* @ts-ignore */}
-                            <p className={cn("font-bold transition-colors text-sm sm:text-base", data.workoutEnv.includes(env) ? "text-primary" : "text-muted-foreground")}>{ENUM_LABELS.WORKOUT_ENVIRONMENTS[env]}</p>
+                            <p className={cn("font-bold transition-colors text-sm sm:text-base", data.workoutEnv.includes(env) ? "text-primary" : "text-muted-foreground")}>{(ENUM_LABELS.WORKOUT_ENVIRONMENTS as Record<ExerciseType, string>)[env]}</p>
                             {data.workoutEnv.includes(env) && <div className="absolute -top-1 -right-1 p-1 bg-primary rounded-full animate-in zoom-in"><Check className="w-3 h-3 text-primary-foreground" /></div>}
                         </div>
                     ))}

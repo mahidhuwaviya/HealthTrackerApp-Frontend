@@ -3,6 +3,7 @@ import { useIsFetching, useMutation, useQueryClient } from "@tanstack/react-quer
 import { Plus, Droplets, Minus } from "lucide-react";
 import { toast } from "sonner"; // Assuming sonner is used, or maybe generic toast
 import { waterApi } from "../../api/water";
+import type { DashboardDTO } from "@/api/dashboard";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { addToWaterTotal, waterAmountError } from "@/utils/water";
 
@@ -28,7 +29,7 @@ export const WaterTracker = ({ currentIntake, dailyGoal, userEmail }: WaterTrack
             const previousDashboardData = queryClient.getQueryData(["dashboard-summary"]);
 
             // Optimistically update to the new value
-            queryClient.setQueryData(["dashboard-summary"], (old: any) => {
+            queryClient.setQueryData(["dashboard-summary"], (old: DashboardDTO | undefined) => {
                 if (!old) return old;
                 return {
                     ...old,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { WaterLogEntry } from "@/api/dashboard";
 import { addToWaterTotal, getWaterTotalMl, waterAmountError } from "./water";
 
 describe("waterAmountError", () => {
@@ -17,7 +18,7 @@ describe("getWaterTotalMl", () => {
         expect(getWaterTotalMl({ totalamountMl: 750, waterTotal: [] })).toBe(750);
     });
     it("sums the list when no total is present", () => {
-        expect(getWaterTotalMl({ waterTotal: [{ amountMl: 250 } as any, { amountMl: 500 } as any] })).toBe(750);
+        expect(getWaterTotalMl({ waterTotal: [{ amountMl: 250 } as WaterLogEntry, { amountMl: 500 } as WaterLogEntry] })).toBe(750);
     });
     it("accepts a plain number and empty values", () => {
         expect(getWaterTotalMl(300)).toBe(300);

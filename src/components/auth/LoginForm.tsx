@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { authApi } from "@/api/auth";
+import { authApi, LoginRequest } from "@/api/auth";
 import { toast } from "sonner";
 import { AUTH_VALIDATION, UI_STRINGS } from "@/config/health-constants";
 import { extractErrorMessage } from "@/utils/errorHandling";
 
 interface LoginFormProps {
     isLogin: boolean;
-    onSubmit: (data: any) => void;
+    onSubmit: (data: LoginRequest & { otp?: string }) => void;
     isLoading?: boolean;
     onForgotPassword?: () => void;
 }
@@ -97,7 +97,7 @@ export const LoginForm = ({ isLogin, onSubmit, isLoading = false, onForgotPasswo
             toast.success("Verification code sent to your email!");
             setSignupStep("otp");
             setTimer(60); // 1 minute = 60 seconds
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Failed to send OTP:", error);
             const msg = extractErrorMessage(error);
             toast.error(msg);

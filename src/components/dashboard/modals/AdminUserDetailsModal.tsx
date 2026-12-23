@@ -1,5 +1,6 @@
 import { adminApi, AdminUser, AdminUserDetails } from "@/api/admin";
 import { useQuery } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import {
     Dialog,
     DialogContent,
@@ -38,13 +39,14 @@ export function AdminUserDetailsModal({ user, open, onOpenChange }: AdminUserDet
         if (isError) {
             // Check if it's a 404 Not Found (user hasn't created a profile yet)
             // or if the backend returns specific messages indicating no profile
-            const status = (error as any)?.response?.status;
-            
+            const axiosError = isAxiosError<{ message?: string } | string>(error) ? error : undefined;
+            const status = axiosError?.response?.status;
+
             // Handle both { message: "..." } JSON objects and raw string responses
-            const responseData = (error as any)?.response?.data;
-            const message = typeof responseData === 'string' 
-                ? responseData 
-                : (responseData?.message || (error as any)?.message || "");
+            const responseData = axiosError?.response?.data;
+            const message = typeof responseData === 'string'
+                ? responseData
+                : (responseData?.message || error?.message || "");
 
             const isNoProfile = status === 404 || 
                 message.toLowerCase().includes("not found") || 

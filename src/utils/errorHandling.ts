@@ -41,11 +41,21 @@ const getJustifyingMessage = (rawMessage: string, status?: number): string => {
     return "Something went wrong while processing your request. Please try again.";
 };
 
+/** Error body shapes the backend may send (Spring / REST formats). */
+interface BackendErrorBody {
+    exception?: string;
+    error?: string;
+    message?: string;
+    detail?: string;
+    trace?: string;
+    errors?: { defaultMessage?: string; msg?: string }[];
+}
+
 /**
  * Extracts a meaningful error message from an API response, AxiosError, or generic Error.
  * Translates backend technical details into user-friendly UI messages, whilst logging the true error down to the console.
  */
-export const extractErrorMessage = (error: any): string => {
+export const extractErrorMessage = (error: unknown): string => {
     // 1. If it's not an object (e.g. string or null), return stringified or fallback
     if (!error) return "An unknown error occurred.";
     if (typeof error === "string") return error;
@@ -55,7 +65,7 @@ export const extractErrorMessage = (error: any): string => {
     let statusCode: number | undefined;
 
     // 2. Check if it's an Axios Error with a response
-    const axiosError = error as AxiosError<any>;
+    const axiosError = error as AxiosError<BackendErrorBody | string>;
 
     if (axiosError.response) {
         // We have a response from the backend
@@ -75,7 +85,7 @@ export const extractErrorMessage = (error: any): string => {
 
                  // If this is a spring validation error 'errors' array
                  if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-                     specificMessage = data.errors.map((e: any) => e.defaultMessage || e.msg).join(", ") || specificMessage;
+                     specificMessage = data.errors.map((e) => e.defaultMessage || e.msg).join(", ") || specificMessage;
                  }
              }
         }
@@ -86,8 +96,9 @@ export const extractErrorMessage = (error: any): string => {
 
     // 3. Fallbacks if data parsing failed but we still have an Error object
     if (!exceptionName && !specificMessage) {
-        exceptionName = error.name || "";
-        specificMessage = error.message || "Something went wrong.";
+        const fallbackError = error as { name?: string; message?: string };
+        exceptionName = fallbackError.name || "";
+        specificMessage = fallbackError.message || "Something went wrong.";
     }
 
     // 4. Formatting output wisely for the Developer Console

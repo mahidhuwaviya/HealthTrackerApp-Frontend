@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { authApi, BackendUser } from "@/api/auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 
 // ... inside component
 
@@ -19,6 +20,8 @@ interface AuthContextType {
     isLoading: boolean;
 }
 
+// The context is exported alongside its provider so useAuth can read it.
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -51,8 +54,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             setUser(userData);
         } else if (error) {
             // Only clear user on 401 Unauthorized
-            // @ts-ignore - Axios error typing fallback
-            if (error.response?.status === 401) {
+            if (isAxiosError(error) && error.response?.status === 401) {
                 setUser(null);
                 // A failed refetch keeps the old data; drop it so the user is really logged out.
                 queryClient.setQueryData(["user-session"], null);

@@ -49,8 +49,8 @@ apiClient.interceptors.response.use(
         // Handle 401 Unauthorized globally
         if (error.response?.status === 401) {
             // Check if the request explicitly opted out of global auth redirect
-            // We use 'any' cast because the config property is custom
-            const skipRedirect = (error.config as any)?.skipRedirect;
+            // skipRedirect is a custom config property (declared above)
+            const skipRedirect = error.config?.skipRedirect;
 
             if (skipRedirect) {
                 // Do not redirect, just reject

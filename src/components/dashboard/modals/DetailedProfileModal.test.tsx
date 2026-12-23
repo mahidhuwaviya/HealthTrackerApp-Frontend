@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DetailedProfileModal from "./DetailedProfileModal";
-import { profileApi } from "@/api/profile";
+import { profileApi, type UserProfileData } from "@/api/profile";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/api/profile", async (importOriginal) => {
@@ -44,7 +44,7 @@ const renderModal = () =>
 
 describe("DetailedProfileModal", () => {
   beforeEach(() => {
-    vi.mocked(profileApi.getProfile).mockResolvedValue(savedProfile as any);
+    vi.mocked(profileApi.getProfile).mockResolvedValue(savedProfile as unknown as UserProfileData);
   });
 
   it("keeps the saved calorie target when opening step 2", async () => {

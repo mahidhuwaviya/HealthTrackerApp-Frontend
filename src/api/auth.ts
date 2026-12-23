@@ -74,7 +74,7 @@ export const authApi = {
         // we handle it cleanly in the UI (AuthContext) instead of forcing a redirect.
         const response = await apiClient.get<BackendUser>(API_ROUTES.USER.INFO, {
             skipRedirect: true
-        } as any);
+        });
         return response.data;
     },
 

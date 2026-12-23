@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { MemoTrash2 as Trash2, MemoPlus as Plus, MemoDumbbell as Dumbbell } from '@/components/ui/MemoizedIcons';
-import { WorkoutType, ExerciseLog, workoutApi } from '@/api/workout';
+import { WorkoutType, ExerciseLog, ExerciseSearchResult, workoutApi } from '@/api/workout';
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useQueryClient } from '@tanstack/react-query';
 import { toLocalDateString } from '@/utils/dateUtils';
@@ -25,7 +25,7 @@ interface WorkoutLogPopupProps {
 interface ExerciseRow extends ExerciseLog {
     id: string; // Internal ID for React keys
     isSearching: boolean;
-    searchResults: any[];
+    searchResults: ExerciseSearchResult[];
     showResults: boolean;
 }
 
@@ -81,7 +81,7 @@ export const WorkoutLogPopup: React.FC<WorkoutLogPopupProps> = ({ isOpen, onClos
     };
 
     // Update row field
-    const updateRow = (id: string, field: keyof ExerciseLog, value: any) => {
+    const updateRow = <K extends keyof ExerciseLog>(id: string, field: K, value: ExerciseLog[K]) => {
         setExercises(prev => prev.map(ex => {
             if (ex.id === id) {
                 return { ...ex, [field]: value };

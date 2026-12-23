@@ -9,6 +9,7 @@ import { authApi, LoginRequest, RegisterRequest, DecodedToken } from "@/api/auth
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { jwtDecode } from "jwt-decode";
+import { isAxiosError } from "axios";
 import { API_ROUTES } from "@/api/endpoints";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 
@@ -77,9 +78,9 @@ const LoginPage = () => {
         setIsLogin(true);
       }
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Auth Failed:", error);
-      const msg = error.response?.data?.message || "Authentication failed. Please try again.";
+      const msg = (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || "Authentication failed. Please try again.";
       toast.error(msg);
     } finally {
       setIsLoading(false);

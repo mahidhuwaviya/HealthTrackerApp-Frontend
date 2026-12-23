@@ -4,8 +4,8 @@ import { GlassLoader } from "@/components/ui/GlassLoader";
 import { useEffect } from "react";
 
 interface ProtectedRouteProps {
-    component: React.ComponentType<any>;
-    [key: string]: any;
+    component: React.ComponentType<Record<string, unknown>>;
+    [key: string]: unknown;
 }
 
 export const ProtectedRoute = ({ component: Component, ...rest }: ProtectedRouteProps) => {
