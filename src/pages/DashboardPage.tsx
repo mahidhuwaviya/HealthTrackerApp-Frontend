@@ -21,13 +21,22 @@ import { WaterLogPopup } from "@/components/dashboard/WaterLogPopup";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { GlassLoader } from "@/components/ui/GlassLoader";
 import { HEALTH_DEFAULTS } from "@/config/health-constants";
-import { AlertTriangle, Lock } from "lucide-react";
+import { AlertTriangle, Lock, UserPlus } from "lucide-react";
+import { isAxiosError } from "axios";
 
 const DashboardPage = () => {
     const { user } = useAuth();
     const [, params] = useRoute("/dashboard/:subpage*") as [boolean, { subpage: string } | null];
     const subpage = params ? params.subpage : "overview";
-    const { data: dashboardData, isLoading, isError, refetch, isFetching } = useDashboardData();
+    const { data: dashboardData, isLoading, isError, error, refetch, isFetching } = useDashboardData();
+
+    // A new account has no health profile yet: the summary API answers
+    // 400 "Profile not found". That isn't a failure, it means "set up your profile".
+    const needsProfileSetup =
+        isError &&
+        isAxiosError(error) &&
+        error.response?.status === 400 &&
+        /profile not found/i.test(String(error.response?.data ?? ""));
 
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -117,6 +126,25 @@ const DashboardPage = () => {
         // Without the summary we can't tell whether the profile is complete,
         // so don't show "Locked" while it loads or after it fails.
         if (!dashboardData && subpage !== "admin") {
+            if (needsProfileSetup) {
+                return (
+                    <div className="flex flex-col items-center justify-center p-12 min-h-[50vh] text-center glass-card border border-primary/10 rounded-2xl animate-in zoom-in-95 duration-500">
+                        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+                            <UserPlus className="w-8 h-8 text-primary opacity-80" />
+                        </div>
+                        <h2 className="text-2xl font-bold mb-3">Set up your health profile</h2>
+                        <p className="text-muted-foreground mb-8 max-w-md">
+                            Add a few details about yourself to unlock meal, water, workout and step tracking.
+                        </p>
+                        <button
+                            onClick={() => setShowProfileModal(true)}
+                            className="px-8 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 rounded-full font-semibold shadow-lg shadow-primary/25"
+                        >
+                            Setup Health Profile Now
+                        </button>
+                    </div>
+                );
+            }
             if (isError) {
                 return (
                     <div className="flex flex-col items-center justify-center p-12 min-h-[50vh] text-center glass-card border border-destructive/20 rounded-2xl">

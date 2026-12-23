@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { AxiosError } from "axios";
 import { Router } from "wouter";
 import staticLocationHook from "wouter/static-location";
 import DashboardPage from "./DashboardPage";
@@ -55,6 +56,29 @@ describe("DashboardPage", () => {
     expect(screen.queryByText(/Locked/)).toBeNull();
     fireEvent.click(screen.getByText("Try again"));
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it("asks a new user without a profile to set one up instead of showing an error", () => {
+    const error = new AxiosError("Bad Request", "ERR_BAD_REQUEST", undefined, undefined, {
+      status: 400,
+      data: "Profile not found",
+    } as any);
+    mockQuery({ isError: true, error });
+    renderAt("/dashboard/overview");
+
+    expect(screen.getByText("Set up your health profile")).toBeTruthy();
+    expect(screen.queryByText("Try again")).toBeNull();
+  });
+
+  it("still shows the error screen for other 400 errors", () => {
+    const error = new AxiosError("Bad Request", "ERR_BAD_REQUEST", undefined, undefined, {
+      status: 400,
+      data: "Something else",
+    } as any);
+    mockQuery({ isError: true, error });
+    renderAt("/dashboard/overview");
+
+    expect(screen.getByText("Try again")).toBeTruthy();
   });
 
   it("doesn't show Locked while the summary is loading", () => {
